@@ -36,6 +36,9 @@ export function NotesSlide({
               <img
                 src={finalLogo}
                 alt="أمانة بغداد"
+                data-export-photo="true"
+                data-export-fit="contain"
+                data-export-radius="999"
                 className="w-full h-full object-contain"
               />
             </div>
@@ -99,6 +102,9 @@ export function NotesSlide({
               <img
                 src={finalLogo}
                 alt="أمانة بغداد"
+                data-export-photo="true"
+                data-export-fit="contain"
+                data-export-radius="999"
                 className="w-20 h-20 object-contain opacity-90 shrink-0"
               />
             </div>

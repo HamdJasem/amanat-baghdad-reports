@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import {
-  DEVELOPER_CREDIT,
+  DEVELOPER_CREDIT_LABEL,
+  DEVELOPER_PHONE,
   type BaseSlide,
   type ThemeConfig,
 } from '../../types/report';
@@ -38,9 +39,11 @@ export function SlideCanvas({
 
   return (
     <div
-      className="slide-root relative w-[1280px] h-[720px] overflow-hidden bg-sky-50"
+      className={`slide-root relative w-[1280px] h-[720px] overflow-hidden ${
+        hasImageBg ? '' : 'bg-sky-50'
+      }`}
       style={{
-        background: !hasImageBg ? bgPreset.css : '#e0f2fe',
+        background: !hasImageBg ? bgPreset.css : 'transparent',
       }}
     >
       {/* Background Photo */}
@@ -49,6 +52,7 @@ export function SlideCanvas({
           src={bgUrl}
           alt=""
           crossOrigin="anonymous"
+          data-export-bg="true"
           className="absolute inset-0 w-full h-full object-cover pointer-events-none"
         />
       )}
@@ -86,6 +90,9 @@ export function SlideCanvas({
             <img
               src={finalLogo}
               alt="أمانة بغداد"
+              data-export-photo="true"
+              data-export-fit="contain"
+              data-export-radius="999"
               className="w-8 h-8 rounded-full object-contain bg-white p-0.5 shadow-xs"
             />
             <span className="text-[13px] font-extrabold" style={{ color: theme.primaryDark }}>
@@ -119,8 +126,8 @@ export function SlideCanvas({
       {/* Main Slide Content */}
       <div className="relative z-10 w-full h-full">{children}</div>
 
-      {/* Subtle corporate footer credit bar (exact required string, zero mention of any old name) */}
-      <div className="absolute bottom-0 left-0 right-0 z-20 h-[34px] px-7 flex items-center justify-between bg-white/82 backdrop-blur-md border-t border-sky-200/70">
+      {/* Subtle corporate footer credit bar (Arabic RTL with LTR phone number) */}
+      <div className="absolute bottom-0 left-0 right-0 z-20 h-[34px] px-7 flex items-center justify-between bg-white/85 backdrop-blur-md border-t border-sky-200/70">
         <div className="flex items-center gap-2 text-[11px] font-bold" style={{ color: theme.primaryDark }}>
           <span
             className="inline-block w-2 h-2 rounded-full"
@@ -132,10 +139,13 @@ export function SlideCanvas({
         </div>
 
         <span
-          dir="ltr"
-          className="text-[11px] font-semibold tracking-wide text-slate-600 select-none"
+          dir="rtl"
+          className="text-[11px] font-bold text-slate-600 select-none flex items-center gap-1"
         >
-          {DEVELOPER_CREDIT}
+          <span>{DEVELOPER_CREDIT_LABEL}</span>
+          <span dir="ltr" className="inline-block font-extrabold">
+            {DEVELOPER_PHONE}
+          </span>
         </span>
       </div>
     </div>

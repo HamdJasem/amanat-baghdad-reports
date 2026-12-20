@@ -1,4 +1,6 @@
-export const DEVELOPER_CREDIT = 'Developed by mahmood jasim; number: +964 7745010779';
+export const DEVELOPER_CREDIT_LABEL = 'تم التطوير بواسطة محمود جاسم • الرقم:';
+export const DEVELOPER_PHONE = '+964 7745010779';
+export const DEVELOPER_CREDIT = `${DEVELOPER_CREDIT_LABEL} ${DEVELOPER_PHONE}`;
 
 export type ThemeId = 'baghdad-sky' | 'royal-blue' | 'tigris-teal' | 'garden-azure';
 

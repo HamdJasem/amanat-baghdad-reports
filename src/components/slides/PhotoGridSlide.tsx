@@ -159,18 +159,26 @@ function PhotoTile({
         <img
           src={image.dataUrl}
           alt=""
+          data-export-skip="true"
           className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-45"
         />
       )}
       <img
         src={image.dataUrl}
         alt={image.caption || ''}
+        data-export-photo="true"
+        data-export-fit={imageFit}
+        data-export-radius="18"
+        data-export-blur-bg={imageFit === 'contain' ? 'true' : undefined}
         className={`relative w-full h-full ${
           imageFit === 'contain' ? 'object-contain' : 'object-cover'
         }`}
       />
       {image.caption?.trim() && (
-        <div className="absolute bottom-2.5 right-2.5 left-2.5 flex justify-start">
+        <div
+          data-export-overlay="true"
+          className="absolute bottom-2.5 right-2.5 left-2.5 flex justify-start"
+        >
           <div
             className="max-w-full bg-white/92 backdrop-blur-md border rounded-xl px-3.5 py-1 text-[13px] font-extrabold shadow-sm truncate"
             style={{ borderColor: theme.borderLight, color: theme.primaryDark }}

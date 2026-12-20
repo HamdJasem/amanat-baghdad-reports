@@ -1,4 +1,4 @@
-import { toJpeg, toPng } from 'html-to-image';
+import { toCanvas } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
@@ -50,19 +50,147 @@ export async function waitForNodeAssets(node: HTMLElement): Promise<void> {
   }
   const imgs = Array.from(node.querySelectorAll('img'));
   await Promise.all(
-    imgs.map(
-      (img) =>
-        img.complete && img.naturalWidth > 0
-          ? Promise.resolve()
-          : new Promise<void>((res) => {
-              img.addEventListener('load', () => res(), { once: true });
-              img.addEventListener('error', () => res(), { once: true });
-              setTimeout(res, 2500);
-            })
-    )
+    imgs.map(async (img) => {
+      if (!img.complete || img.naturalWidth === 0) {
+        await new Promise<void>((res) => {
+          img.addEventListener('load', () => res(), { once: true });
+          img.addEventListener('error', () => res(), { once: true });
+          setTimeout(res, 3000);
+        });
+      }
+      if (typeof img.decode === 'function') {
+        await img.decode().catch(() => {});
+      }
+    })
   );
-  // Two animation frames ensure CSS transforms, blurs, and fonts settle
+  // Two animation frames ensure CSS layout, blurs, and fonts settle
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+}
+
+function loadDecodedImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    if (!src.startsWith('data:') && !src.startsWith('blob:')) {
+      img.crossOrigin = 'anonymous';
+    }
+    img.onload = async () => {
+      if (typeof img.decode === 'function') {
+        await img.decode().catch(() => {});
+      }
+      resolve(img);
+    };
+    img.onerror = () => reject(new Error('تعذر تحميل الصورة للتصدير'));
+    img.src = src;
+  });
+}
+
+function roundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  if (typeof ctx.roundRect === 'function') {
+    ctx.roundRect(x, y, w, h, radius);
+  } else {
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+}
+
+function drawCoverImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number
+) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih || !dw || !dh) return;
+  const imgRatio = iw / ih;
+  const boxRatio = dw / dh;
+  let sx = 0;
+  let sy = 0;
+  let sw = iw;
+  let sh = ih;
+  if (imgRatio > boxRatio) {
+    sw = ih * boxRatio;
+    sx = (iw - sw) / 2;
+  } else {
+    sh = iw / boxRatio;
+    sy = (ih - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
+function drawContainImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number
+) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih || !dw || !dh) return;
+  const imgRatio = iw / ih;
+  const boxRatio = dw / dh;
+  let rw = dw;
+  let rh = dh;
+  if (imgRatio > boxRatio) {
+    rh = dw / imgRatio;
+  } else {
+    rw = dh * imgRatio;
+  }
+  const rx = dx + (dw - rw) / 2;
+  const ry = dy + (dh - rh) / 2;
+  ctx.drawImage(img, rx, ry, rw, rh);
+}
+
+function drawImageFitted(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  fit: 'cover' | 'contain',
+  radius: number,
+  blurBackdrop: boolean
+) {
+  ctx.save();
+  if (radius > 0) {
+    roundedRectPath(ctx, x, y, w, h, radius);
+    ctx.clip();
+  }
+  if (fit === 'contain') {
+    if (blurBackdrop) {
+      ctx.save();
+      ctx.filter = 'blur(24px)';
+      ctx.globalAlpha = 0.45;
+      drawCoverImage(ctx, img, x - 20, y - 20, w + 40, h + 40);
+      ctx.restore();
+    }
+    drawContainImage(ctx, img, x, y, w, h);
+  } else {
+    drawCoverImage(ctx, img, x, y, w, h);
+  }
+  ctx.restore();
 }
 
 export async function captureElement(
@@ -71,18 +199,143 @@ export async function captureElement(
   pixelRatio = 2
 ): Promise<string> {
   await waitForNodeAssets(node);
-  const opts = {
-    width: 1280,
-    height: 720,
+
+  const width = 1280;
+  const height = 720;
+  const finalCanvas = document.createElement('canvas');
+  finalCanvas.width = width * pixelRatio;
+  finalCanvas.height = height * pixelRatio;
+  const ctx = finalCanvas.getContext('2d');
+  if (!ctx) throw new Error('تعذر تهيئة لوحة الرسم للتصدير');
+
+  ctx.fillStyle = '#eff6ff';
+  ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+
+  const rootRect = node.getBoundingClientRect();
+
+  // Pass 0: Draw background image directly via Canvas2D (guaranteed decoded)
+  const bgImg = node.querySelector<HTMLImageElement>('img[data-export-bg="true"]');
+  const bgSrc = bgImg ? bgImg.currentSrc || bgImg.src : '';
+  if (bgSrc) {
+    try {
+      const decodedBg = await loadDecodedImage(bgSrc);
+      drawCoverImage(ctx, decodedBg, 0, 0, finalCanvas.width, finalCanvas.height);
+    } catch {
+      // Keep fallback fill
+    }
+  }
+
+  // Pass 1: Render layout, translucent glass overlays, cards, and crisp Arabic text
+  const layoutCanvas = await toCanvas(node, {
+    width,
+    height,
     pixelRatio,
     cacheBust: false,
     skipAutoScale: true,
-    backgroundColor: '#eff6ff',
-  };
-  if (format === 'jpeg') {
-    return toJpeg(node, { ...opts, quality: 0.94 });
+    backgroundColor: bgSrc ? undefined : '#eff6ff',
+    style: bgSrc
+      ? { background: 'transparent', backgroundColor: 'transparent' }
+      : undefined,
+    filter: (el) => {
+      if (el instanceof HTMLElement) {
+        if (
+          el.dataset.exportBg === 'true' ||
+          el.dataset.exportPhoto === 'true' ||
+          el.dataset.exportSkip === 'true' ||
+          el.dataset.exportOverlay === 'true'
+        ) {
+          return false;
+        }
+      }
+      return true;
+    },
+  });
+  ctx.drawImage(layoutCanvas, 0, 0, finalCanvas.width, finalCanvas.height);
+
+  // Pass 2: Composite all user-uploaded photos & logos natively on Canvas2D
+  const photoEls = Array.from(
+    node.querySelectorAll<HTMLImageElement>('img[data-export-photo="true"]')
+  );
+  for (const imgEl of photoEls) {
+    const src = imgEl.currentSrc || imgEl.src;
+    if (!src) continue;
+    const rect = imgEl.getBoundingClientRect();
+    const x = rect.left - rootRect.left;
+    const y = rect.top - rootRect.top;
+    const w = rect.width;
+    const h = rect.height;
+    if (w <= 0 || h <= 0) continue;
+
+    try {
+      const decoded = await loadDecodedImage(src);
+      const fit = imgEl.dataset.exportFit === 'contain' ? 'contain' : 'cover';
+      const rawRadius = Number(imgEl.dataset.exportRadius || 0);
+      const radius = Number.isFinite(rawRadius) ? rawRadius : 0;
+      const blurBg = imgEl.dataset.exportBlurBg === 'true';
+      drawImageFitted(
+        ctx,
+        decoded,
+        x * pixelRatio,
+        y * pixelRatio,
+        w * pixelRatio,
+        h * pixelRatio,
+        fit,
+        radius * pixelRatio,
+        blurBg
+      );
+    } catch {
+      // Skip unreadable photo rather than aborting entire PDF
+    }
   }
-  return toPng(node, opts);
+
+  // Pass 3: Render badges/captions/center arrows cleanly on top of user photos
+  const overlayEls = Array.from(
+    node.querySelectorAll<HTMLElement>('[data-export-overlay="true"]')
+  );
+  for (const overlayEl of overlayEls) {
+    const rect = overlayEl.getBoundingClientRect();
+    const x = rect.left - rootRect.left;
+    const y = rect.top - rootRect.top;
+    const w = rect.width;
+    const h = rect.height;
+    if (w <= 0 || h <= 0) continue;
+
+    try {
+      const overlayCanvas = await toCanvas(overlayEl, {
+        width: Math.ceil(w),
+        height: Math.ceil(h),
+        pixelRatio,
+        cacheBust: false,
+        skipAutoScale: true,
+        backgroundColor: undefined,
+        style: {
+          margin: '0',
+          position: 'relative',
+          top: 'auto',
+          right: 'auto',
+          bottom: 'auto',
+          left: 'auto',
+          transform: 'none',
+          width: `${w}px`,
+          height: `${h}px`,
+        },
+      });
+      ctx.drawImage(
+        overlayCanvas,
+        x * pixelRatio,
+        y * pixelRatio,
+        Math.ceil(w) * pixelRatio,
+        Math.ceil(h) * pixelRatio
+      );
+    } catch {
+      // Non-fatal overlay failure
+    }
+  }
+
+  if (format === 'jpeg') {
+    return finalCanvas.toDataURL('image/jpeg', 0.94);
+  }
+  return finalCanvas.toDataURL('image/png');
 }
 
 /* ==================== 1. PDF EXPORT ==================== */
@@ -201,9 +454,9 @@ export async function exportToPptxEditable(
       h: 0.25,
       fontSize: 9,
       color: '475569',
-      fontFace: 'Arial',
+      fontFace: 'Cairo',
       align: 'left',
-      rtlMode: false,
+      rtlMode: true,
     });
     pSlide.addText(`أمانة بغداد  •  ${idx + 1} / ${total}`, {
       x: 6.7,

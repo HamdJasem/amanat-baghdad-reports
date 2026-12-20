@@ -88,6 +88,9 @@ export function CoverSlide({
                   <img
                     src={finalLogo}
                     alt="شعار أمانة بغداد"
+                    data-export-photo="true"
+                    data-export-fit="contain"
+                    data-export-radius="999"
                     className="w-full h-full object-contain"
                   />
                 ) : (

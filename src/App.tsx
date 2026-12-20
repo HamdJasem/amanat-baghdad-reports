@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Layers, MonitorPlay, SlidersHorizontal } from 'lucide-react';
 import {
-  DEVELOPER_CREDIT,
+  DEVELOPER_CREDIT_LABEL,
+  DEVELOPER_PHONE,
   type ReportDocument,
   type Slide,
   type SlideType,
@@ -448,8 +449,14 @@ export default function App() {
         </nav>
 
         <footer className="bg-white/95 border-t border-sky-200/80 px-4 py-1.5 flex items-center justify-center text-[11px] shrink-0">
-          <span dir="ltr" className="font-bold text-slate-600">
-            {DEVELOPER_CREDIT}
+          <span
+            dir="rtl"
+            className="font-bold text-slate-600 flex items-center gap-1"
+          >
+            <span>{DEVELOPER_CREDIT_LABEL}</span>
+            <span dir="ltr" className="inline-block font-extrabold">
+              {DEVELOPER_PHONE}
+            </span>
           </span>
         </footer>
 
@@ -485,22 +492,23 @@ export default function App() {
         )}
       </div>
 
-      {/* Off-screen export stage — isExport hides all editor placeholders */}
+      {/* In-viewport clipped export stage — keeps browser decoding active without showing UI */}
       <div
         className="export-offscreen"
         style={{
           position: 'fixed',
-          left: -99999,
+          left: 0,
           top: 0,
-          width: 1280,
-          height: 720,
-          pointerEvents: 'none',
+          width: 1,
+          height: 1,
           overflow: 'hidden',
+          zIndex: -9999,
+          pointerEvents: 'none',
         }}
         aria-hidden="true"
       >
         {captureSlideObj && captureIndex !== null && (
-          <div ref={captureRef} style={{ width: 1280, height: 720 }}>
+          <div ref={captureRef} style={{ width: 1280, height: 720, opacity: 1 }}>
             <SlideRenderer
               report={report}
               slide={captureSlideObj}

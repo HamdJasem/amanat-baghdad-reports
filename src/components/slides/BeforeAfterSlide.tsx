@@ -56,7 +56,10 @@ export function BeforeAfterSlide({
           isExport={isExport}
         />
 
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-14 h-14 rounded-full bg-white shadow-[0_10px_28px_rgba(3,105,161,0.28)] border-4 border-sky-100 flex items-center justify-center">
+        <div
+          data-export-overlay="true"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-14 h-14 rounded-full bg-white shadow-[0_10px_28px_rgba(3,105,161,0.28)] border-4 border-sky-100 flex items-center justify-center"
+        >
           <ArrowLeft className="w-7 h-7" style={{ color: theme.primary }} />
         </div>
 
@@ -98,7 +101,14 @@ function CompareBox({
   return (
     <div className="relative w-full h-full rounded-[26px] overflow-hidden bg-white/90 border-[5px] border-white shadow-[0_16px_38px_rgba(3,105,161,0.18)]">
       {image ? (
-        <img src={image.dataUrl} alt={label} className="w-full h-full object-cover" />
+        <img
+          src={image.dataUrl}
+          alt={label}
+          data-export-photo="true"
+          data-export-fit="cover"
+          data-export-radius="21"
+          className="w-full h-full object-cover"
+        />
       ) : !isExport ? (
         <div className="w-full h-full flex flex-col items-center justify-center bg-sky-50/80 border-2 border-dashed border-sky-300 rounded-[20px]">
           <ImagePlus className="w-14 h-14 text-sky-400 mb-3" />
@@ -109,6 +119,7 @@ function CompareBox({
       )}
 
       <div
+        data-export-overlay="true"
         className="absolute top-3.5 right-3.5 text-white text-[16px] font-black px-5 py-1.5 rounded-full shadow-lg"
         style={{ background: badgeBg }}
       >

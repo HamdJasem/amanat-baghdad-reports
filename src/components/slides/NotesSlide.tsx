@@ -1,4 +1,4 @@
-import { CheckCircle2, HeartHandshake, Sparkles } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import type { NotesSlideData, ThemeConfig } from '../../types/report';
 import { DEFAULT_LOGO_SRC } from '../../data/presets';
 
@@ -6,11 +6,21 @@ interface NotesSlideProps {
   slide: NotesSlideData;
   theme: ThemeConfig;
   logoSrc?: string;
+  isExport?: boolean;
 }
 
-export function NotesSlide({ slide, theme, logoSrc }: NotesSlideProps) {
+export function NotesSlide({
+  slide,
+  theme,
+  logoSrc,
+  isExport = false,
+}: NotesSlideProps) {
   const finalLogo = logoSrc || DEFAULT_LOGO_SRC;
   const isClosing = slide.variant === 'closing';
+  const title = slide.title.trim();
+  const body = slide.body.trim();
+  const bullets = slide.bullets.filter((b) => b.trim().length > 0);
+  const sig = slide.closingSignature.trim();
 
   return (
     <div className="w-full h-full flex items-center justify-center px-14 pt-[66px] pb-[48px]">
@@ -30,31 +40,30 @@ export function NotesSlide({ slide, theme, logoSrc }: NotesSlideProps) {
               />
             </div>
 
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-5 py-1 text-[14px] font-bold mb-3"
-              style={{ background: theme.pillBg, color: theme.pillText }}
-            >
-              <HeartHandshake className="w-4 h-4" />
-              {slide.badge || 'خاتمة التقرير'}
-            </span>
+            {(title || !isExport) && (
+              <h2
+                className={`text-[44px] font-black leading-tight mb-3 ${
+                  title ? '' : 'text-slate-300'
+                }`}
+                style={title ? { color: theme.primaryDark } : undefined}
+              >
+                {title || 'شكراً لجهودكم'}
+              </h2>
+            )}
 
-            <h2
-              className="text-[44px] font-black leading-tight mb-3"
-              style={{ color: theme.primaryDark }}
-            >
-              {slide.title || 'شكراً لجهودكم المبذولة'}
-            </h2>
-
-            {slide.body && (
+            {body && (
               <p className="text-[20px] font-semibold text-slate-600 max-w-2xl leading-relaxed mb-6">
-                {slide.body}
+                {body}
               </p>
             )}
 
-            {slide.bullets.filter(Boolean).length > 0 && (
+            {bullets.length > 0 && (
               <div className="w-full max-w-3xl bg-sky-50/85 border border-sky-200/80 rounded-2xl p-5 text-right space-y-2.5 mb-6">
-                {slide.bullets.filter(Boolean).map((bullet, idx) => (
-                  <div key={idx} className="flex items-start gap-3 text-[17px] font-bold text-slate-700">
+                {bullets.map((bullet, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-start gap-3 text-[17px] font-bold text-slate-700"
+                  >
                     <CheckCircle2
                       className="w-5 h-5 mt-1 shrink-0"
                       style={{ color: theme.accent }}
@@ -65,33 +74,28 @@ export function NotesSlide({ slide, theme, logoSrc }: NotesSlideProps) {
               </div>
             )}
 
-            {slide.closingSignature && (
+            {sig && (
               <div
                 className="rounded-full px-7 py-2 text-white text-[17px] font-black shadow-md"
                 style={{ background: theme.badgeGradient }}
               >
-                {slide.closingSignature}
+                {sig}
               </div>
             )}
           </div>
         ) : (
           <div className="flex flex-col">
             <div className="flex items-center justify-between gap-4 mb-5">
-              <div>
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-1 text-[13px] font-bold mb-2"
-                  style={{ background: theme.pillBg, color: theme.pillText }}
-                >
-                  <Sparkles className="w-4 h-4" />
-                  {slide.badge || 'ملاحظات وتوصيات'}
-                </span>
+              {(title || !isExport) && (
                 <h2
-                  className="text-[36px] font-black leading-tight"
-                  style={{ color: theme.primaryDark }}
+                  className={`text-[36px] font-black leading-tight ${
+                    title ? '' : 'text-slate-300'
+                  }`}
+                  style={title ? { color: theme.primaryDark } : undefined}
                 >
-                  {slide.title || 'ملاحظات وتوجيهات العمل'}
+                  {title || 'عنوان الملاحظات'}
                 </h2>
-              </div>
+              )}
               <img
                 src={finalLogo}
                 alt="أمانة بغداد"
@@ -99,15 +103,19 @@ export function NotesSlide({ slide, theme, logoSrc }: NotesSlideProps) {
               />
             </div>
 
-            {slide.body && (
+            {body ? (
               <p className="text-[20px] font-semibold text-slate-700 leading-relaxed bg-sky-50/80 border border-sky-200/70 rounded-2xl p-5 mb-5">
-                {slide.body}
+                {body}
               </p>
-            )}
+            ) : !isExport ? (
+              <div className="text-[18px] font-semibold text-slate-300 bg-sky-50/45 border-2 border-dashed border-sky-200 rounded-2xl p-5 mb-5">
+                اكتب النص هنا...
+              </div>
+            ) : null}
 
-            {slide.bullets.filter(Boolean).length > 0 && (
+            {bullets.length > 0 && (
               <div className="space-y-3">
-                {slide.bullets.filter(Boolean).map((bullet, idx) => (
+                {bullets.map((bullet, idx) => (
                   <div
                     key={idx}
                     className="flex items-start gap-3.5 bg-white border border-sky-200/80 rounded-2xl px-5 py-3.5 shadow-xs"
@@ -126,9 +134,12 @@ export function NotesSlide({ slide, theme, logoSrc }: NotesSlideProps) {
               </div>
             )}
 
-            {slide.closingSignature && (
-              <div className="mt-6 text-left text-[15px] font-extrabold" style={{ color: theme.primaryDark }}>
-                {slide.closingSignature}
+            {sig && (
+              <div
+                className="mt-6 text-left text-[15px] font-extrabold"
+                style={{ color: theme.primaryDark }}
+              >
+                {sig}
               </div>
             )}
           </div>

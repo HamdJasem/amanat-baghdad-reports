@@ -39,32 +39,28 @@ export function SlideFilmstrip({
 
   return (
     <aside className="h-full flex flex-col bg-white/90 backdrop-blur-md border-l border-sky-200/80 shadow-xs overflow-hidden">
-      {/* Header + Add CTA */}
       <div className="p-3 border-b border-sky-100 space-y-2 shrink-0">
-        <div className="flex items-center justify-between px-1">
-          <span className="text-[13px] font-black text-sky-900">
-            صفحات التقرير ({toArabicDigits(report.slides.length)})
-          </span>
+        <div className="text-[13px] font-black text-sky-900 px-1">
+          الصفحات ({toArabicDigits(report.slides.length)})
         </div>
 
         <button
           type="button"
           onClick={onOpenAddModal}
-          className="cursor-pointer w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-[13px] font-black text-white bg-gradient-to-l from-sky-600 to-cyan-500 hover:from-sky-500 hover:to-cyan-400 shadow-sm active:scale-[0.98] transition-all"
+          className="cursor-pointer w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-[13px] font-black text-white bg-gradient-to-l from-sky-600 to-cyan-500 hover:from-sky-500 hover:to-cyan-400 shadow-sm active:scale-[0.98] transition-all"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
-          <span>إضافة صفحة جديدة</span>
+          <span>صفحة جديدة</span>
         </button>
 
         <button
           type="button"
           disabled={bulkBusy}
           onClick={() => bulkInputRef.current?.click()}
-          className="cursor-pointer w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-[12px] font-extrabold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition-colors disabled:opacity-60"
-          title="اختر مجموعة صور وسيقوم البرنامج بإنشاء صفحات مرتبة تلقائياً"
+          className="cursor-pointer w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-[12px] font-extrabold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition-colors disabled:opacity-60"
         >
           <Images className="w-4 h-4 text-sky-600 shrink-0" />
-          <span>{bulkBusy ? 'جارٍ ترتيب الصور...' : 'رفع صور متعددة تلقائياً'}</span>
+          <span>{bulkBusy ? 'جارٍ الترتيب...' : 'رفع صور'}</span>
         </button>
         <input
           ref={bulkInputRef}
@@ -81,7 +77,6 @@ export function SlideFilmstrip({
         />
       </div>
 
-      {/* Thumbnails list */}
       <div className="flex-1 overflow-y-auto p-3 space-y-3">
         {report.slides.map((slide, idx) => {
           const active = slide.id === activeSlideId;
@@ -125,7 +120,7 @@ export function SlideFilmstrip({
                     disabled={idx === 0}
                     onClick={() => onMoveSlide(slide.id, -1)}
                     className="cursor-pointer p-1 rounded-md hover:bg-sky-100 text-slate-500 hover:text-sky-700 disabled:opacity-25"
-                    title="تحريك للأعلى"
+                    title="للأعلى"
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
                   </button>
@@ -134,7 +129,7 @@ export function SlideFilmstrip({
                     disabled={idx === report.slides.length - 1}
                     onClick={() => onMoveSlide(slide.id, 1)}
                     className="cursor-pointer p-1 rounded-md hover:bg-sky-100 text-slate-500 hover:text-sky-700 disabled:opacity-25"
-                    title="تحريك للأسفل"
+                    title="للأسفل"
                   >
                     <ArrowDown className="w-3.5 h-3.5" />
                   </button>
@@ -142,7 +137,7 @@ export function SlideFilmstrip({
                     type="button"
                     onClick={() => onDuplicateSlide(slide.id)}
                     className="cursor-pointer p-1 rounded-md hover:bg-sky-100 text-slate-500 hover:text-sky-700"
-                    title="نسخ الشريحة"
+                    title="نسخ"
                   >
                     <Copy className="w-3.5 h-3.5" />
                   </button>
@@ -151,7 +146,7 @@ export function SlideFilmstrip({
                     disabled={report.slides.length <= 1}
                     onClick={() => onDeleteSlide(slide.id)}
                     className="cursor-pointer p-1 rounded-md hover:bg-rose-50 text-slate-500 hover:text-rose-600 disabled:opacity-25"
-                    title="حذف الشريحة"
+                    title="حذف"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

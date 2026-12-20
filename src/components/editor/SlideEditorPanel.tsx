@@ -7,7 +7,6 @@ import {
   ClipboardPaste,
   ImagePlus,
   Plus,
-  Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -19,7 +18,6 @@ import type {
   PhotoGridSlideData,
   Slide,
   StatColorId,
-  StatIconId,
   StatsSlideData,
   SummarySlideData,
   TableSlideData,
@@ -37,11 +35,7 @@ import {
   processSimpleDataUrl,
   processUploadedImage,
 } from '../../utils/imageProcessor';
-import {
-  computeSmartGrid,
-  getTemplatesForCount,
-} from '../../utils/smartImageGrid';
-import { STAT_ICON_OPTIONS } from '../slides/SlideIcons';
+import { getTemplatesForCount } from '../../utils/smartImageGrid';
 
 interface SlideEditorPanelProps {
   slide: Slide;
@@ -68,8 +62,7 @@ export function SlideEditorPanel({
   return (
     <aside className="h-full flex flex-col bg-white/92 backdrop-blur-md border-r border-sky-200/80 shadow-xs overflow-hidden">
       <div className="px-4 py-3 border-b border-sky-100 bg-sky-50/70 shrink-0">
-        <div className="text-[11px] font-black text-sky-600">تعديل محتوى الصفحة</div>
-        <div className="text-[15px] font-black text-sky-950">{meta.labelAr}</div>
+        <div className="text-[14px] font-black text-sky-950">{meta.labelAr}</div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -119,58 +112,57 @@ function CoverEditor({
   const logoInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div>
-        <label className={labelCls}>التوجيه الإداري (أعلى اليمين)</label>
-        <input
-          className={inputCls}
-          value={slide.directive}
-          onChange={(e) => onUpdate({ directive: e.target.value })}
-          placeholder="حسب توجيهات السيد الوكيل البلدي"
-        />
-      </div>
-
-      <div>
-        <label className={labelCls}>عنوان التقرير</label>
+        <label className={labelCls}>العنوان</label>
         <input
           className={inputCls}
           value={slide.reportTitle}
           onChange={(e) => onUpdate({ reportTitle: e.target.value })}
-          placeholder="التقرير اليومي"
+          placeholder="مثال: التقرير اليومي"
         />
         <div className="flex flex-wrap gap-1.5 mt-1.5">
-          {['التقرير اليومي', 'التقرير الأسبوعي', 'التقرير الميداني', 'تقرير الإنجازات'].map(
-            (chip) => (
-              <button
-                key={chip}
-                type="button"
-                onClick={() => onUpdate({ reportTitle: chip })}
-                className="cursor-pointer text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200"
-              >
-                {chip}
-              </button>
-            )
-          )}
+          {['التقرير اليومي', 'التقرير الأسبوعي', 'التقرير الميداني'].map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              onClick={() => onUpdate({ reportTitle: chip })}
+              className="cursor-pointer text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200"
+            >
+              {chip}
+            </button>
+          ))}
         </div>
       </div>
 
       <div>
-        <label className={labelCls}>وصف قصير تحت العنوان</label>
+        <label className={labelCls}>التوجيه</label>
         <input
           className={inputCls}
-          value={slide.subtitle}
-          onChange={(e) => onUpdate({ subtitle: e.target.value })}
+          value={slide.directive}
+          onChange={(e) => onUpdate({ directive: e.target.value })}
+          placeholder="اختياري"
         />
+        <button
+          type="button"
+          onClick={() =>
+            onUpdate({ directive: 'حسب توجيهات السيد الوكيل البلدي' })
+          }
+          className="cursor-pointer mt-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white hover:bg-sky-50 text-sky-700 border border-sky-200"
+        >
+          حسب توجيهات السيد الوكيل البلدي
+        </button>
       </div>
 
       <div>
-        <label className={labelCls}>اسم البلدية / الدائرة</label>
+        <label className={labelCls}>البلدية</label>
         <input
           className={inputCls}
           value={slide.municipality}
           onChange={(e) => onUpdate({ municipality: e.target.value })}
+          placeholder="اختر أو اكتب اسم البلدية"
         />
-        <div className="flex flex-wrap gap-1.5 mt-1.5">
+        <div className="flex flex-wrap gap-1 mt-1.5">
           {MUNICIPALITY_SUGGESTIONS.slice(0, 6).map((m) => (
             <button
               key={m}
@@ -185,13 +177,14 @@ function CoverEditor({
       </div>
 
       <div>
-        <label className={labelCls}>اسم القسم / الشعبة</label>
+        <label className={labelCls}>القسم</label>
         <input
           className={inputCls}
           value={slide.department}
           onChange={(e) => onUpdate({ department: e.target.value })}
+          placeholder="اختر أو اكتب اسم القسم"
         />
-        <div className="flex flex-wrap gap-1.5 mt-1.5">
+        <div className="flex flex-wrap gap-1 mt-1.5">
           {DEPARTMENT_SUGGESTIONS.slice(0, 6).map((d) => (
             <button
               key={d}
@@ -205,54 +198,46 @@ function CoverEditor({
         </div>
       </div>
 
-      {/* Date row */}
-      <div className="p-3 rounded-2xl bg-sky-50/75 border border-sky-200 space-y-2.5">
+      <div className="p-3 rounded-2xl bg-sky-50/75 border border-sky-200 space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-[12px] font-black text-sky-900">التاريخ واليوم</span>
+          <span className="text-[12px] font-black text-sky-900">التاريخ</span>
           <button
             type="button"
             onClick={() => onUpdate(getTodayArabicDate())}
-            className="cursor-pointer inline-flex items-center gap-1 text-[11px] font-extrabold text-sky-700 hover:text-sky-900 bg-white px-2.5 py-1 rounded-lg border border-sky-200"
+            className="cursor-pointer inline-flex items-center gap-1 text-[11px] font-extrabold text-sky-700 bg-white px-2.5 py-0.5 rounded-lg border border-sky-200"
           >
             <CalendarDays className="w-3.5 h-3.5" />
-            تاريخ اليوم
+            اليوم
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          <div>
-            <label className="text-[10px] font-bold text-slate-500">اليوم</label>
-            <input
-              className={inputCls}
-              value={slide.dayName}
-              onChange={(e) => onUpdate({ dayName: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className="text-[10px] font-bold text-slate-500">يوم/شهر</label>
-            <input
-              className={inputCls}
-              dir="ltr"
-              value={slide.dateShort}
-              onChange={(e) => onUpdate({ dateShort: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className="text-[10px] font-bold text-slate-500">السنة</label>
-            <input
-              className={inputCls}
-              dir="ltr"
-              value={slide.year}
-              onChange={(e) => onUpdate({ year: e.target.value })}
-            />
-          </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          <input
+            className={inputCls + ' py-1.5 text-[12px]'}
+            value={slide.dayName}
+            placeholder="اليوم"
+            onChange={(e) => onUpdate({ dayName: e.target.value })}
+          />
+          <input
+            className={inputCls + ' py-1.5 text-[12px]'}
+            dir="ltr"
+            value={slide.dateShort}
+            placeholder="D/M"
+            onChange={(e) => onUpdate({ dateShort: e.target.value })}
+          />
+          <input
+            className={inputCls + ' py-1.5 text-[12px]'}
+            dir="ltr"
+            value={slide.year}
+            placeholder="السنة"
+            onChange={(e) => onUpdate({ year: e.target.value })}
+          />
         </div>
       </div>
 
-      {/* Logo options */}
       <div className="p-3 rounded-2xl bg-white border border-sky-200 space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-[12px] font-extrabold text-sky-950">شعار أمانة بغداد</span>
+          <span className="text-[12px] font-extrabold text-sky-950">الشعار</span>
           <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 cursor-pointer">
             <input
               type="checkbox"
@@ -260,7 +245,7 @@ function CoverEditor({
               onChange={(e) => onUpdate({ showLogo: e.target.checked })}
               className="accent-sky-600 w-4 h-4 rounded"
             />
-            إظهار الشعار
+            إظهار
           </label>
         </div>
 
@@ -271,7 +256,7 @@ function CoverEditor({
             className="cursor-pointer flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-xl text-[11px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200"
           >
             <Upload className="w-3.5 h-3.5" />
-            تغيير الشعار
+            تغيير
           </button>
           {customLogo && (
             <button
@@ -290,10 +275,7 @@ function CoverEditor({
           className="hidden"
           onChange={async (e) => {
             const f = e.target.files?.[0];
-            if (f) {
-              const url = await processSimpleDataUrl(f, 512);
-              onUpdateLogo(url);
-            }
+            if (f) onUpdateLogo(await processSimpleDataUrl(f, 512));
             e.target.value = '';
           }}
         />
@@ -312,11 +294,12 @@ function SummaryEditor({
 }) {
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState('');
+  const rowRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const applyPastedLines = () => {
     const lines = pasteText
       .split(/\r?\n/)
-      .map((l) => l.replace(/^\s*[\d٠-٩]+[\.\-\)\s]+/, '').trim())
+      .map((l) => l.replace(/^\s*[\d٠-٩]+[.\-)\s]+/, '').trim())
       .filter(Boolean);
     if (lines.length === 0) return;
     onUpdate({
@@ -326,61 +309,65 @@ function SummaryEditor({
     setPasteOpen(false);
   };
 
+  const addItemAndFocus = () => {
+    if (slide.items.length >= 16) return;
+    const next = { id: makeId('item'), text: '' };
+    onUpdate({ items: [...slide.items, next] });
+    setTimeout(() => rowRefs.current[next.id]?.focus(), 30);
+  };
+
+  const addHighlight = (preset: 'seasonal' | 'permanent' | 'custom') => {
+    if (slide.highlights.length >= 4) return;
+    const hl =
+      preset === 'seasonal'
+        ? {
+            id: makeId('hl'),
+            label: 'النباتات الموسمية المزروعة',
+            value: '',
+            unit: 'شتلة',
+            color: 'emerald' as StatColorId,
+            icon: 'flower' as const,
+          }
+        : preset === 'permanent'
+          ? {
+              id: makeId('hl'),
+              label: 'النباتات الدائمية المزروعة',
+              value: '',
+              unit: 'شتلة',
+              color: 'sky' as StatColorId,
+              icon: 'trees' as const,
+            }
+          : {
+              id: makeId('hl'),
+              label: '',
+              value: '',
+              unit: '',
+              color: 'blue' as StatColorId,
+              icon: 'sparkles' as const,
+            };
+    onUpdate({ highlights: [...slide.highlights, hl] });
+  };
+
   return (
     <div className="space-y-4">
       <div>
-        <label className={labelCls}>عنوان الصفحة</label>
+        <label className={labelCls}>العنوان</label>
         <input
           className={inputCls}
           value={slide.title}
           onChange={(e) => onUpdate({ title: e.target.value })}
+          placeholder="ملخص أعمال القسم"
         />
       </div>
 
-      <div>
-        <label className={labelCls}>عنوان فرعي</label>
-        <input
-          className={inputCls}
-          value={slide.subtitle}
-          onChange={(e) => onUpdate({ subtitle: e.target.value })}
-        />
-      </div>
-
-      {/* Number style */}
-      <div className="flex items-center justify-between bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2">
-        <span className="text-[12px] font-bold text-sky-900">شكل الأرقام</span>
-        <div className="flex gap-1">
-          {(
-            [
-              ['western', '1 2 3'],
-              ['arabic', '١ ٢ ٣'],
-            ] as const
-          ).map(([val, lbl]) => (
-            <button
-              key={val}
-              type="button"
-              onClick={() => onUpdate({ numberStyle: val })}
-              className={`cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-black transition-colors ${
-                slide.numberStyle === val
-                  ? 'bg-sky-600 text-white'
-                  : 'bg-white text-sky-800 border border-sky-200'
-              }`}
-            >
-              {lbl}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Numbered items list */}
+      {/* Numbered items */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className={labelCls + ' mb-0'}>فقرات ملخص الأعمال ({slide.items.length})</span>
+          <span className={labelCls + ' mb-0'}>النقاط</span>
           <button
             type="button"
             onClick={() => setPasteOpen((v) => !v)}
             className="cursor-pointer inline-flex items-center gap-1 text-[11px] font-extrabold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg px-2 py-1"
-            title="الصق قائمة كاملة من واتساب ليتم ترقيمها تلقائياً"
           >
             <ClipboardPaste className="w-3.5 h-3.5" />
             لصق قائمة
@@ -393,7 +380,7 @@ function SummaryEditor({
               rows={4}
               value={pasteText}
               onChange={(e) => setPasteText(e.target.value)}
-              placeholder="الصق كل نقطة في سطر جديد..."
+              placeholder="كل نقطة بسطر..."
               className={inputCls + ' resize-none text-[12px]'}
             />
             <div className="flex gap-2">
@@ -402,7 +389,7 @@ function SummaryEditor({
                 onClick={applyPastedLines}
                 className="cursor-pointer flex-1 py-1.5 rounded-lg text-[12px] font-black bg-sky-600 text-white hover:bg-sky-500"
               >
-                تحويل إلى فقرات مرقّمة
+                إضافة
               </button>
               <button
                 type="button"
@@ -422,14 +409,25 @@ function SummaryEditor({
                 {idx + 1}
               </span>
               <input
+                ref={(el) => {
+                  rowRefs.current[item.id] = el;
+                }}
                 className={inputCls + ' py-1.5 text-[12px]'}
                 value={item.text}
-                onChange={(e) => {
-                  const next = slide.items.map((it) =>
-                    it.id === item.id ? { ...it, text: e.target.value } : it
-                  );
-                  onUpdate({ items: next });
+                placeholder="اكتب هنا..."
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addItemAndFocus();
+                  }
                 }}
+                onChange={(e) =>
+                  onUpdate({
+                    items: slide.items.map((it) =>
+                      it.id === item.id ? { ...it, text: e.target.value } : it
+                    ),
+                  })
+                }
               />
               <button
                 type="button"
@@ -447,57 +445,55 @@ function SummaryEditor({
 
         <button
           type="button"
-          onClick={() =>
-            onUpdate({
-              items: [...slide.items, { id: makeId('item'), text: 'عمل ميداني جديد' }],
-            })
-          }
-          className="cursor-pointer w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[12px] font-extrabold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-dashed border-sky-300"
+          disabled={slide.items.length >= 16}
+          onClick={addItemAndFocus}
+          className="cursor-pointer w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[12px] font-extrabold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-dashed border-sky-300 disabled:opacity-40"
         >
           <Plus className="w-4 h-4" />
-          إضافة فقرة جديدة
+          نقطة جديدة
         </button>
       </div>
 
-      {/* Bottom Highlights (Seasonal / Permanent plants strip!) */}
-      <div className="pt-2 border-t border-sky-100 space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className={labelCls + ' mb-0'}>الأرقام المميزة أسفل الصفحة</span>
-          {slide.highlights.length < 4 && (
+      {/* Bottom counters */}
+      <div className="pt-2 border-t border-sky-100 space-y-2">
+        <span className={labelCls + ' mb-0'}>عدّادات أسفل الصفحة</span>
+
+        {slide.highlights.length < 4 && (
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
-              onClick={() =>
-                onUpdate({
-                  highlights: [
-                    ...slide.highlights,
-                    {
-                      id: makeId('hl'),
-                      label: 'إحصائية إضافية',
-                      value: '100',
-                      unit: 'وحدة',
-                      color: 'blue',
-                      icon: 'sparkles',
-                    },
-                  ],
-                })
-              }
-              className="cursor-pointer text-[11px] font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg px-2 py-1"
+              onClick={() => addHighlight('seasonal')}
+              className="cursor-pointer text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200"
             >
-              + إضافة شريط
+              + شتلات موسمية
             </button>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={() => addHighlight('permanent')}
+              className="cursor-pointer text-[11px] font-bold px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200"
+            >
+              + نباتات دائمية
+            </button>
+            <button
+              type="button"
+              onClick={() => addHighlight('custom')}
+              className="cursor-pointer text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200"
+            >
+              + عدّاد
+            </button>
+          </div>
+        )}
 
         {slide.highlights.map((hl) => (
           <div
             key={hl.id}
-            className="p-2.5 rounded-xl bg-white border border-sky-200 space-y-2"
+            className="p-2.5 rounded-xl bg-white border border-sky-200 space-y-1.5"
           >
             <div className="flex items-center gap-1.5">
               <input
                 className={inputCls + ' py-1.5 text-[12px]'}
                 value={hl.label}
-                placeholder="مثال: النباتات الموسمية المزروعة"
+                placeholder="العنوان"
                 onChange={(e) =>
                   onUpdate({
                     highlights: slide.highlights.map((h) =>
@@ -534,7 +530,7 @@ function SummaryEditor({
               <input
                 className={inputCls + ' py-1 text-[12px]'}
                 value={hl.unit}
-                placeholder="شتلة"
+                placeholder="الوحدة"
                 onChange={(e) =>
                   onUpdate({
                     highlights: slide.highlights.map((h) =>
@@ -549,7 +545,9 @@ function SummaryEditor({
                 onChange={(e) =>
                   onUpdate({
                     highlights: slide.highlights.map((h) =>
-                      h.id === hl.id ? { ...h, color: e.target.value as StatColorId } : h
+                      h.id === hl.id
+                        ? { ...h, color: e.target.value as StatColorId }
+                        : h
                     ),
                   })
                 }
@@ -580,9 +578,8 @@ function PhotosEditor({
   const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  const smart = computeSmartGrid(slide.images, slide.layoutMode);
   const availableTemplates =
-    slide.images.length > 0 ? getTemplatesForCount(slide.images.length) : [];
+    slide.images.length >= 2 ? getTemplatesForCount(slide.images.length) : [];
 
   const handleFiles = async (files: FileList | File[]) => {
     setUploading(true);
@@ -607,38 +604,8 @@ function PhotosEditor({
   };
 
   return (
-    <div className="space-y-4">
-      <div>
-        <label className={labelCls}>عنوان الصفحة</label>
-        <input
-          className={inputCls}
-          value={slide.title}
-          onChange={(e) => onUpdate({ title: e.target.value })}
-        />
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <div>
-          <label className={labelCls}>الموقع</label>
-          <input
-            className={inputCls}
-            value={slide.location}
-            onChange={(e) => onUpdate({ location: e.target.value })}
-            placeholder="اسم الشارع أو الحديقة"
-          />
-        </div>
-        <div>
-          <label className={labelCls}>التاريخ</label>
-          <input
-            className={inputCls}
-            dir="ltr"
-            value={slide.dateTag}
-            onChange={(e) => onUpdate({ dateTag: e.target.value })}
-          />
-        </div>
-      </div>
-
-      {/* Dropzone Uploader */}
+    <div className="space-y-3.5">
+      {/* Big dropzone */}
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -648,9 +615,7 @@ function PhotosEditor({
         onDrop={(e) => {
           e.preventDefault();
           setDragOver(false);
-          if (e.dataTransfer.files.length > 0) {
-            handleFiles(e.dataTransfer.files);
-          }
+          if (e.dataTransfer.files.length > 0) handleFiles(e.dataTransfer.files);
         }}
         onClick={() => fileRef.current?.click()}
         className={`cursor-pointer rounded-2xl border-2 border-dashed p-5 text-center transition-all ${
@@ -663,10 +628,7 @@ function PhotosEditor({
           <ImagePlus className="w-6 h-6" />
         </div>
         <div className="text-[13px] font-black text-sky-900">
-          {uploading ? 'جارٍ معالجة الصور...' : 'اضغط لاختيار الصور أو اسحبها هنا'}
-        </div>
-        <div className="text-[11px] font-medium text-slate-500 mt-0.5">
-          حتى ٦ صور في الصفحة الواحدة — ترتيب ذكي تلقائي
+          {uploading ? 'جارٍ الرفع...' : 'اختر الصور'}
         </div>
         <input
           ref={fileRef}
@@ -683,42 +645,50 @@ function PhotosEditor({
         />
       </div>
 
-      {/* Smart Grid explanation badge */}
-      {smart && (
-        <div className="p-3 rounded-2xl bg-gradient-to-l from-sky-50 to-emerald-50 border border-sky-200 space-y-2.5">
-          <div className="flex items-start gap-2">
-            <Sparkles className="w-4 h-4 text-sky-600 mt-0.5 shrink-0" />
-            <div>
-              <div className="text-[12px] font-black text-sky-950">
-                {smart.template.labelAr}
-              </div>
-              <div className="text-[11px] font-medium text-slate-600 mt-0.5">
-                {smart.reasonAr}
-              </div>
-            </div>
-          </div>
+      <div>
+        <label className={labelCls}>العنوان</label>
+        <input
+          className={inputCls}
+          value={slide.title}
+          placeholder="اختياري"
+          onChange={(e) => onUpdate({ title: e.target.value })}
+        />
+      </div>
 
+      <div>
+        <label className={labelCls}>الموقع</label>
+        <input
+          className={inputCls}
+          value={slide.location}
+          placeholder="اختياري"
+          onChange={(e) => onUpdate({ location: e.target.value })}
+        />
+      </div>
+
+      {/* Compact layout override chips — only when >= 2 images */}
+      {slide.images.length >= 2 && (
+        <div className="space-y-2 p-2.5 rounded-2xl bg-sky-50/70 border border-sky-200">
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => onUpdate({ layoutMode: 'auto' })}
-              className={`cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-black border transition-colors ${
+              className={`cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-black border ${
                 slide.layoutMode === 'auto'
                   ? 'bg-sky-600 text-white border-sky-600'
-                  : 'bg-white text-sky-800 border-sky-200 hover:bg-sky-50'
+                  : 'bg-white text-sky-800 border-sky-200'
               }`}
             >
-              تلقائي ذكي
+              تلقائي
             </button>
             {availableTemplates.map((tpl) => (
               <button
                 key={tpl.id}
                 type="button"
                 onClick={() => onUpdate({ layoutMode: tpl.id as GridLayoutId })}
-                className={`cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
+                className={`cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
                   slide.layoutMode === tpl.id
                     ? 'bg-sky-600 text-white border-sky-600'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-sky-300'
+                    : 'bg-white text-slate-700 border-slate-200'
                 }`}
               >
                 {tpl.shortLabelAr}
@@ -726,106 +696,110 @@ function PhotosEditor({
             ))}
           </div>
 
-          <div className="flex items-center justify-between pt-1.5 border-t border-sky-200/70">
-            <span className="text-[11px] font-bold text-slate-600">طريقة عرض الصور</span>
-            <div className="flex gap-1">
-              {(
-                [
-                  ['cover', 'ملء الإطار'],
-                  ['contain', 'كامل بدون قص'],
-                ] as const
-              ).map(([fit, label]) => (
-                <button
-                  key={fit}
-                  type="button"
-                  onClick={() => onUpdate({ imageFit: fit })}
-                  className={`cursor-pointer px-2 py-0.5 rounded-lg text-[10px] font-black ${
-                    slide.imageFit === fit
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-white text-slate-600 border border-slate-200'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+          <div className="flex gap-1">
+            {(
+              [
+                ['cover', 'ملء'],
+                ['contain', 'كامل'],
+              ] as const
+            ).map(([fit, label]) => (
+              <button
+                key={fit}
+                type="button"
+                onClick={() => onUpdate({ imageFit: fit })}
+                className={`cursor-pointer flex-1 py-1 rounded-lg text-[11px] font-black ${
+                  slide.imageFit === fit
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-white text-slate-600 border border-slate-200'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
+        </div>
+      )}
+
+      {/* Single-image fit toggle */}
+      {slide.images.length === 1 && (
+        <div className="flex gap-1.5">
+          {(
+            [
+              ['cover', 'ملء الإطار'],
+              ['contain', 'كامل'],
+            ] as const
+          ).map(([fit, label]) => (
+            <button
+              key={fit}
+              type="button"
+              onClick={() => onUpdate({ imageFit: fit })}
+              className={`cursor-pointer flex-1 py-1.5 rounded-xl text-[11px] font-black border ${
+                slide.imageFit === fit
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-white text-slate-600 border-slate-200'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       )}
 
       {/* Uploaded images list */}
       {slide.images.length > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <span className={labelCls + ' mb-0'}>
-              الصور المرفوعة ({slide.images.length}/6)
+              الصور ({slide.images.length}/6)
             </span>
             <button
               type="button"
               onClick={() => onUpdate({ images: [], layoutMode: 'auto' })}
               className="cursor-pointer text-[11px] font-bold text-rose-600 hover:underline"
             >
-              مسح الكل
+              مسح
             </button>
           </div>
 
           {slide.images.map((img, idx) => (
             <div
               key={img.id}
-              className="flex items-center gap-2.5 p-2 rounded-xl bg-white border border-sky-200"
+              className="flex items-center gap-2 p-1.5 rounded-xl bg-white border border-sky-200"
             >
               <img
                 src={img.dataUrl}
                 alt=""
-                className="w-14 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
+                className="w-12 h-10 rounded-lg object-cover border border-slate-200 shrink-0"
               />
-              <div className="flex-1 min-w-0 space-y-1">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold text-sky-700">
-                  <span>
-                    {img.orientation === 'portrait'
-                      ? 'طولية'
-                      : img.orientation === 'square'
-                        ? 'مربعة'
-                        : 'عريضة'}
-                  </span>
-                  <span className="text-slate-300">•</span>
-                  <span dir="ltr" className="text-slate-400">
-                    {img.width}×{img.height}
-                  </span>
-                </div>
-                <input
-                  className="w-full rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 outline-none focus:border-sky-400"
-                  placeholder="وصف قصير للصورة (اختياري)"
-                  value={img.caption || ''}
-                  onChange={(e) =>
-                    onUpdate({
-                      images: slide.images.map((im) =>
-                        im.id === img.id ? { ...im, caption: e.target.value } : im
-                      ),
-                    })
-                  }
-                />
-              </div>
-
-              <div className="flex flex-col gap-0.5 shrink-0">
-                <div className="flex">
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    onClick={() => moveImage(idx, -1)}
-                    className="cursor-pointer p-1 rounded hover:bg-sky-50 text-slate-500 disabled:opacity-25"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === slide.images.length - 1}
-                    onClick={() => moveImage(idx, 1)}
-                    className="cursor-pointer p-1 rounded hover:bg-sky-50 text-slate-500 disabled:opacity-25"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+              <input
+                className="flex-1 min-w-0 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 outline-none focus:border-sky-400"
+                placeholder="تعليق (اختياري)"
+                value={img.caption || ''}
+                onChange={(e) =>
+                  onUpdate({
+                    images: slide.images.map((im) =>
+                      im.id === img.id ? { ...im, caption: e.target.value } : im
+                    ),
+                  })
+                }
+              />
+              <div className="flex items-center shrink-0">
+                <button
+                  type="button"
+                  disabled={idx === 0}
+                  onClick={() => moveImage(idx, -1)}
+                  className="cursor-pointer p-1 rounded hover:bg-sky-50 text-slate-500 disabled:opacity-25"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={idx === slide.images.length - 1}
+                  onClick={() => moveImage(idx, 1)}
+                  className="cursor-pointer p-1 rounded hover:bg-sky-50 text-slate-500 disabled:opacity-25"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
                 <button
                   type="button"
                   onClick={() =>
@@ -834,7 +808,7 @@ function PhotosEditor({
                       layoutMode: 'auto',
                     })
                   }
-                  className="cursor-pointer p-1 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600 self-center"
+                  className="cursor-pointer p-1 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -843,16 +817,6 @@ function PhotosEditor({
           ))}
         </div>
       )}
-
-      <div>
-        <label className={labelCls}>ملاحظة أسفل الصفحة (اختياري)</label>
-        <textarea
-          rows={2}
-          className={inputCls + ' resize-none'}
-          value={slide.footerNote}
-          onChange={(e) => onUpdate({ footerNote: e.target.value })}
-        />
-      </div>
     </div>
   );
 }
@@ -869,12 +833,13 @@ function BeforeAfterEditor({
   const afterRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div>
-        <label className={labelCls}>عنوان الصفحة</label>
+        <label className={labelCls}>العنوان</label>
         <input
           className={inputCls}
           value={slide.title}
+          placeholder="اختياري"
           onChange={(e) => onUpdate({ title: e.target.value })}
         />
       </div>
@@ -883,62 +848,48 @@ function BeforeAfterEditor({
         <input
           className={inputCls}
           value={slide.location}
+          placeholder="اختياري"
           onChange={(e) => onUpdate({ location: e.target.value })}
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="p-2.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2 text-center">
-          <input
-            className={inputCls + ' py-1 text-[12px] text-center'}
-            value={slide.beforeLabel}
-            onChange={(e) => onUpdate({ beforeLabel: e.target.value })}
-          />
-          <button
-            type="button"
-            onClick={() => beforeRef.current?.click()}
-            className="cursor-pointer w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-black shadow-xs"
-          >
-            {slide.beforeImage ? 'تغيير الصورة' : 'رفع صورة قبل'}
-          </button>
-          <input
-            ref={beforeRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (f) onUpdate({ beforeImage: await processUploadedImage(f) });
-              e.target.value = '';
-            }}
-          />
-        </div>
-
-        <div className="p-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2 text-center">
-          <input
-            className={inputCls + ' py-1 text-[12px] text-center'}
-            value={slide.afterLabel}
-            onChange={(e) => onUpdate({ afterLabel: e.target.value })}
-          />
-          <button
-            type="button"
-            onClick={() => afterRef.current?.click()}
-            className="cursor-pointer w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shadow-xs"
-          >
-            {slide.afterImage ? 'تغيير الصورة' : 'رفع صورة بعد'}
-          </button>
-          <input
-            ref={afterRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (f) onUpdate({ afterImage: await processUploadedImage(f) });
-              e.target.value = '';
-            }}
-          />
-        </div>
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => beforeRef.current?.click()}
+          className="cursor-pointer py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[13px] font-black shadow-xs"
+        >
+          {slide.beforeImage ? 'تغيير قبل' : 'صورة قبل'}
+        </button>
+        <button
+          type="button"
+          onClick={() => afterRef.current?.click()}
+          className="cursor-pointer py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-black shadow-xs"
+        >
+          {slide.afterImage ? 'تغيير بعد' : 'صورة بعد'}
+        </button>
+        <input
+          ref={beforeRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            if (f) onUpdate({ beforeImage: await processUploadedImage(f) });
+            e.target.value = '';
+          }}
+        />
+        <input
+          ref={afterRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            if (f) onUpdate({ afterImage: await processUploadedImage(f) });
+            e.target.value = '';
+          }}
+        />
       </div>
 
       <button
@@ -949,18 +900,18 @@ function BeforeAfterEditor({
             afterImage: slide.beforeImage,
           })
         }
-        className="cursor-pointer w-full flex items-center justify-center gap-2 py-2 rounded-xl text-[12px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200"
+        className="cursor-pointer w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[12px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200"
       >
         <ArrowLeftRight className="w-4 h-4" />
-        تبديل الصورتين مكان بعضهما
+        تبديل الصورتين
       </button>
 
       <div>
-        <label className={labelCls}>ملاحظة أسفل المقارنة</label>
-        <textarea
-          rows={3}
-          className={inputCls + ' resize-none'}
+        <label className={labelCls}>ملاحظة</label>
+        <input
+          className={inputCls}
           value={slide.note}
+          placeholder="اختياري"
           onChange={(e) => onUpdate({ note: e.target.value })}
         />
       </div>
@@ -977,27 +928,20 @@ function StatsEditor({
   onUpdate: (patch: Partial<StatsSlideData>) => void;
 }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div>
-        <label className={labelCls}>عنوان الصفحة</label>
+        <label className={labelCls}>العنوان</label>
         <input
           className={inputCls}
           value={slide.title}
+          placeholder="اختياري"
           onChange={(e) => onUpdate({ title: e.target.value })}
         />
       </div>
-      <div>
-        <label className={labelCls}>وصف قصير</label>
-        <input
-          className={inputCls}
-          value={slide.subtitle}
-          onChange={(e) => onUpdate({ subtitle: e.target.value })}
-        />
-      </div>
 
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className={labelCls + ' mb-0'}>البطاقات ({slide.cards.length}/6)</span>
+          <span className={labelCls + ' mb-0'}>البطاقات</span>
           {slide.cards.length < 6 && (
             <button
               type="button"
@@ -1007,9 +951,9 @@ function StatsEditor({
                     ...slide.cards,
                     {
                       id: makeId('st'),
-                      label: 'مؤشر جديد',
-                      value: '100',
-                      unit: 'وحدة',
+                      label: '',
+                      value: '',
+                      unit: '',
                       note: '',
                       icon: 'check-circle',
                       color: 'sky',
@@ -1019,13 +963,13 @@ function StatsEditor({
               }
               className="cursor-pointer text-[11px] font-extrabold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg px-2 py-1"
             >
-              + إضافة بطاقة
+              + بطاقة
             </button>
           )}
         </div>
 
         {slide.cards.map((card) => (
-          <div key={card.id} className="p-3 rounded-2xl bg-white border border-sky-200 space-y-2">
+          <div key={card.id} className="p-2.5 rounded-2xl bg-white border border-sky-200 space-y-1.5">
             <div className="flex items-center gap-1.5">
               <input
                 className={inputCls + ' py-1.5 text-[12px]'}
@@ -1050,7 +994,7 @@ function StatsEditor({
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-3 gap-1.5">
               <input
                 className={inputCls + ' py-1 text-[12px]'}
                 value={card.value}
@@ -1075,44 +1019,15 @@ function StatsEditor({
                   })
                 }
               />
-            </div>
-            <input
-              className={inputCls + ' py-1 text-[11px]'}
-              value={card.note || ''}
-              placeholder="ملاحظة قصيرة (اختياري)"
-              onChange={(e) =>
-                onUpdate({
-                  cards: slide.cards.map((c) =>
-                    c.id === card.id ? { ...c, note: e.target.value } : c
-                  ),
-                })
-              }
-            />
-            <div className="grid grid-cols-2 gap-1.5">
-              <select
-                className={inputCls + ' py-1 text-[11px]'}
-                value={card.icon}
-                onChange={(e) =>
-                  onUpdate({
-                    cards: slide.cards.map((c) =>
-                      c.id === card.id ? { ...c, icon: e.target.value as StatIconId } : c
-                    ),
-                  })
-                }
-              >
-                {STAT_ICON_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.labelAr}
-                  </option>
-                ))}
-              </select>
               <select
                 className={inputCls + ' py-1 text-[11px]'}
                 value={card.color}
                 onChange={(e) =>
                   onUpdate({
                     cards: slide.cards.map((c) =>
-                      c.id === card.id ? { ...c, color: e.target.value as StatColorId } : c
+                      c.id === card.id
+                        ? { ...c, color: e.target.value as StatColorId }
+                        : c
                     ),
                   })
                 }
@@ -1140,34 +1055,26 @@ function TableEditor({
   onUpdate: (patch: Partial<TableSlideData>) => void;
 }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div>
-        <label className={labelCls}>عنوان الجدول</label>
+        <label className={labelCls}>العنوان</label>
         <input
           className={inputCls}
           value={slide.title}
+          placeholder="اختياري"
           onChange={(e) => onUpdate({ title: e.target.value })}
         />
       </div>
-      <div>
-        <label className={labelCls}>وصف قصير</label>
-        <input
-          className={inputCls}
-          value={slide.subtitle}
-          onChange={(e) => onUpdate({ subtitle: e.target.value })}
-        />
-      </div>
 
-      {/* Column headers */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <span className={labelCls + ' mb-0'}>الأعمدة ({slide.headers.length})</span>
+          <span className={labelCls + ' mb-0'}>الأعمدة</span>
           {slide.headers.length < 5 && (
             <button
               type="button"
               onClick={() =>
                 onUpdate({
-                  headers: [...slide.headers, 'عمود جديد'],
+                  headers: [...slide.headers, 'عمود'],
                   rows: slide.rows.map((r) => [...r, '']),
                 })
               }
@@ -1208,16 +1115,15 @@ function TableEditor({
         </div>
       </div>
 
-      {/* Rows */}
       <div className="space-y-2">
-        <span className={labelCls + ' mb-0'}>الصفوف ({slide.rows.length})</span>
+        <span className={labelCls + ' mb-0'}>الصفوف</span>
         {slide.rows.map((row, rIdx) => (
           <div
             key={rIdx}
-            className="p-2.5 rounded-xl bg-sky-50/60 border border-sky-200 space-y-1.5"
+            className="p-2 rounded-xl bg-sky-50/60 border border-sky-200 space-y-1.5"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black text-sky-800">صف #{rIdx + 1}</span>
+              <span className="text-[11px] font-black text-sky-800">#{rIdx + 1}</span>
               <button
                 type="button"
                 disabled={slide.rows.length <= 1}
@@ -1256,20 +1162,11 @@ function TableEditor({
               rows: [...slide.rows, slide.headers.map(() => '')],
             })
           }
-          className="cursor-pointer w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[12px] font-extrabold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-dashed border-sky-300"
+          className="cursor-pointer w-full flex items-center justify-center gap-1 py-2 rounded-xl text-[12px] font-extrabold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-dashed border-sky-300"
         >
           <Plus className="w-4 h-4" />
-          إضافة صف جديد
+          صف جديد
         </button>
-      </div>
-
-      <div>
-        <label className={labelCls}>ملاحظة أسفل الجدول</label>
-        <input
-          className={inputCls}
-          value={slide.footerNote}
-          onChange={(e) => onUpdate({ footerNote: e.target.value })}
-        />
       </div>
     </div>
   );
@@ -1284,19 +1181,19 @@ function NotesEditor({
   onUpdate: (patch: Partial<NotesSlideData>) => void;
 }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div className="flex gap-1.5 bg-sky-50 p-1 rounded-xl border border-sky-200">
         {(
           [
-            ['closing', 'شريحة ختام وشكر'],
-            ['notes', 'ملاحظات وتوصيات'],
+            ['notes', 'ملاحظات'],
+            ['closing', 'ختام'],
           ] as const
         ).map(([val, lbl]) => (
           <button
             key={val}
             type="button"
             onClick={() => onUpdate({ variant: val })}
-            className={`cursor-pointer flex-1 py-1.5 rounded-lg text-[11px] font-black transition-all ${
+            className={`cursor-pointer flex-1 py-1.5 rounded-lg text-[12px] font-black transition-all ${
               slide.variant === val
                 ? 'bg-sky-600 text-white shadow-xs'
                 : 'text-sky-800 hover:bg-white/60'
@@ -1308,38 +1205,33 @@ function NotesEditor({
       </div>
 
       <div>
-        <label className={labelCls}>وسام صغير أعلى العنوان</label>
-        <input
-          className={inputCls}
-          value={slide.badge}
-          onChange={(e) => onUpdate({ badge: e.target.value })}
-        />
-      </div>
-      <div>
-        <label className={labelCls}>العنوان الرئيسي</label>
+        <label className={labelCls}>العنوان</label>
         <input
           className={inputCls}
           value={slide.title}
+          placeholder={slide.variant === 'closing' ? 'شكراً لجهودكم' : 'ملاحظات'}
           onChange={(e) => onUpdate({ title: e.target.value })}
         />
       </div>
       <div>
-        <label className={labelCls}>النص الرئيسي</label>
+        <label className={labelCls}>النص</label>
         <textarea
           rows={3}
           className={inputCls + ' resize-none'}
           value={slide.body}
+          placeholder="اكتب هنا..."
           onChange={(e) => onUpdate({ body: e.target.value })}
         />
       </div>
 
       <div className="space-y-1.5">
-        <span className={labelCls + ' mb-0'}>نقاط إضافية</span>
+        <span className={labelCls + ' mb-0'}>نقاط</span>
         {slide.bullets.map((b, idx) => (
           <div key={idx} className="flex items-center gap-1.5">
             <input
               className={inputCls + ' py-1.5 text-[12px]'}
               value={b}
+              placeholder="اكتب هنا..."
               onChange={(e) => {
                 const next = [...slide.bullets];
                 next[idx] = e.target.value;
@@ -1359,18 +1251,19 @@ function NotesEditor({
         ))}
         <button
           type="button"
-          onClick={() => onUpdate({ bullets: [...slide.bullets, 'نقطة جديدة'] })}
+          onClick={() => onUpdate({ bullets: [...slide.bullets, ''] })}
           className="cursor-pointer w-full py-1.5 rounded-xl text-[12px] font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-dashed border-sky-300"
         >
-          + إضافة نقطة
+          + نقطة
         </button>
       </div>
 
       <div>
-        <label className={labelCls}>التوقيع / الجهة</label>
+        <label className={labelCls}>التوقيع</label>
         <input
           className={inputCls}
           value={slide.closingSignature}
+          placeholder="اختياري"
           onChange={(e) => onUpdate({ closingSignature: e.target.value })}
         />
       </div>

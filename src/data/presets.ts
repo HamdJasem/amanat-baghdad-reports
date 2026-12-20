@@ -54,7 +54,7 @@ export const STAT_COLOR_STYLES: Record<
     hex: '0EA5E9',
   },
   emerald: {
-    nameAr: 'أخضر حدائق',
+    nameAr: 'أخضر',
     bg: '#ecfdf5',
     border: '#a7f3d0',
     text: '#047857',
@@ -62,7 +62,7 @@ export const STAT_COLOR_STYLES: Record<
     hex: '10B981',
   },
   blue: {
-    nameAr: 'أزرق رسمي',
+    nameAr: 'أزرق',
     bg: '#eff6ff',
     border: '#bfdbfe',
     text: '#1d4ed8',
@@ -70,7 +70,7 @@ export const STAT_COLOR_STYLES: Record<
     hex: '2563EB',
   },
   cyan: {
-    nameAr: 'فيروزي دجلة',
+    nameAr: 'فيروزي',
     bg: '#ecfeff',
     border: '#a5f3fc',
     text: '#0e7490',
@@ -78,7 +78,7 @@ export const STAT_COLOR_STYLES: Record<
     hex: '06B6D4',
   },
   amber: {
-    nameAr: 'ذهبي شمس',
+    nameAr: 'ذهبي',
     bg: '#fffbeb',
     border: '#fde68a',
     text: '#b45309',
@@ -86,7 +86,7 @@ export const STAT_COLOR_STYLES: Record<
     hex: 'F59E0B',
   },
   rose: {
-    nameAr: 'وردي بغداد',
+    nameAr: 'وردي',
     bg: '#fff1f2',
     border: '#fecdd3',
     text: '#be123c',
@@ -99,7 +99,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
   'baghdad-sky': {
     id: 'baghdad-sky',
     nameAr: 'سماء بغداد',
-    descriptionAr: 'أزرق سماوي مشرق ومبهج',
+    descriptionAr: 'سماوي مشرق',
     swatch: ['#0284c7', '#38bdf8', '#10b981'],
     primary: '#0284c7',
     primaryDark: '#0369a1',
@@ -118,7 +118,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
   'royal-blue': {
     id: 'royal-blue',
     nameAr: 'الأزرق الملكي',
-    descriptionAr: 'طابع رسمي أنيق ومشرق',
+    descriptionAr: 'رسمي أنيق',
     swatch: ['#1d4ed8', '#60a5fa', '#0ea5e9'],
     primary: '#1d4ed8',
     primaryDark: '#1e3a8a',
@@ -137,7 +137,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
   'tigris-teal': {
     id: 'tigris-teal',
     nameAr: 'فيروزي دجلة',
-    descriptionAr: 'أزرق مائي هادئ ومريح',
+    descriptionAr: 'أزرق مائي',
     swatch: ['#0891b2', '#22d3ee', '#0284c7'],
     primary: '#0891b2',
     primaryDark: '#0e7490',
@@ -156,7 +156,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
   'garden-azure': {
     id: 'garden-azure',
     nameAr: 'حدائق بغداد',
-    descriptionAr: 'أزرق سماوي بلمسة خضراء',
+    descriptionAr: 'سماوي وأخضر',
     swatch: ['#0284c7', '#0d9488', '#22c55e'],
     primary: '#0369a1',
     primaryDark: '#075985',
@@ -179,10 +179,10 @@ export const THEME_LIST: ThemeConfig[] = Object.values(THEMES);
 export const BACKGROUNDS: BackgroundPreset[] = [
   {
     id: 'baghdad-sky-doves',
-    nameAr: 'سماء دجلة والحمام',
+    nameAr: 'سماء دجلة',
     kind: 'image',
     src: '/backgrounds/baghdad-sky-doves.jpg',
-    defaultOverlay: 0.16,
+    defaultOverlay: 0.14,
   },
   {
     id: 'baghdad-love-plaza',
@@ -207,28 +207,28 @@ export const BACKGROUNDS: BackgroundPreset[] = [
   },
   {
     id: 'baghdad-tigris',
-    nameAr: 'ضفاف نهر دجلة',
+    nameAr: 'نهر دجلة',
     kind: 'image',
     src: '/backgrounds/baghdad-tigris.jpg',
     defaultOverlay: 0.36,
   },
   {
     id: 'grad-sky-breeze',
-    nameAr: 'تدرج نسيم السماء',
+    nameAr: 'تدرج سماوي',
     kind: 'gradient',
     css: 'radial-gradient(circle at 12% 18%, #bae6fd 0%, transparent 45%), radial-gradient(circle at 88% 82%, #7dd3fc 0%, transparent 48%), linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #dbeafe 100%)',
     defaultOverlay: 0,
   },
   {
     id: 'grad-crystal-blue',
-    nameAr: 'تدرج بلوري أزرق',
+    nameAr: 'تدرج بلوري',
     kind: 'gradient',
     css: 'radial-gradient(circle at 85% 15%, #93c5fd 0%, transparent 42%), radial-gradient(circle at 18% 85%, #a5f3fc 0%, transparent 44%), linear-gradient(160deg, #eff6ff 0%, #e0f2fe 55%, #f0fdfa 100%)',
     defaultOverlay: 0,
   },
   {
     id: 'grad-pure-horizon',
-    nameAr: 'تدرج الأفق الصافي',
+    nameAr: 'تدرج صافي',
     kind: 'gradient',
     css: 'linear-gradient(180deg, #38bdf8 0%, #7dd3fc 26%, #e0f2fe 68%, #f8fafc 100%)',
     defaultOverlay: 0,
@@ -263,48 +263,19 @@ export const DEPARTMENT_SUGGESTIONS = [
   'قسم الصيانة',
   'قسم المتابعة والتنسيق',
   'قسم الحدائق والمتنزهات',
-  'شعبة التوعية والإعلام',
 ];
 
 export const SLIDE_TYPE_META: Record<
   SlideType,
-  { labelAr: string; shortAr: string; descAr: string }
+  { labelAr: string; shortAr: string }
 > = {
-  cover: {
-    labelAr: 'شريحة الغلاف الرسمي',
-    shortAr: 'الغلاف',
-    descAr: 'شعار أمانة بغداد، اسم البلدية، القسم والتاريخ بتصميم عصري مشرق',
-  },
-  summary: {
-    labelAr: 'ملخص الأعمال المرقّم',
-    shortAr: 'ملخص الأعمال',
-    descAr: 'قائمة مرقمة منظمة مع شريط أرقام سريعة (مثل أعداد الشتلات)',
-  },
-  photos: {
-    labelAr: 'معرض صور ذكي',
-    shortAr: 'صور ذكية',
-    descAr: 'يرتب الصور تلقائياً حسب شكلها (طولية، مربعة، أو عريضة)',
-  },
-  'before-after': {
-    labelAr: 'مقارنة قبل وبعد',
-    shortAr: 'قبل وبعد',
-    descAr: 'عرض صورتين جنباً إلى جنب لإبراز فرق الإنجاز في الموقع',
-  },
-  stats: {
-    labelAr: 'بطاقات أرقام وإنجازات',
-    shortAr: 'إحصائيات',
-    descAr: 'بطاقات ملونة واضحة لإبراز الكميات والمؤشرات اليومية',
-  },
-  table: {
-    labelAr: 'جدول بيانات مرتب',
-    shortAr: 'جدول',
-    descAr: 'جدول رسمي أنيق لتفاصيل المواقع والآليات والفرق الميدانية',
-  },
-  notes: {
-    labelAr: 'ملاحظات أو شريحة ختامية',
-    shortAr: 'ملاحظات / ختام',
-    descAr: 'توجيهات وملاحظات إدارية أو شريحة شكر وختام للتقرير',
-  },
+  cover: { labelAr: 'غلاف', shortAr: 'غلاف' },
+  summary: { labelAr: 'ملخص مرقّم', shortAr: 'ملخص' },
+  photos: { labelAr: 'صور ذكية', shortAr: 'صور' },
+  'before-after': { labelAr: 'قبل وبعد', shortAr: 'قبل وبعد' },
+  stats: { labelAr: 'أرقام وإنجازات', shortAr: 'أرقام' },
+  table: { labelAr: 'جدول', shortAr: 'جدول' },
+  notes: { labelAr: 'ملاحظات / ختام', shortAr: 'ملاحظات' },
 };
 
 export function createDefaultSlide(type: SlideType): Slide {
@@ -315,14 +286,14 @@ export function createDefaultSlide(type: SlideType): Slide {
       return {
         id: makeId('slide'),
         type: 'cover',
-        directive: 'حسب توجيهات السيد الوكيل البلدي',
-        municipality: 'بلدية مركز الرصافة',
-        department: 'القسم الزراعي',
+        directive: '',
+        municipality: '',
+        department: '',
         reportTitle: 'التقرير اليومي',
         dayName: today.dayName,
         dateShort: today.dateShort,
         year: today.year,
-        subtitle: 'متابعة الأعمال الميدانية والخدمات البلدية',
+        subtitle: '',
         showLogo: true,
         backgroundId: 'baghdad-sky-doves',
         overlayOpacity: 0.14,
@@ -332,34 +303,14 @@ export function createDefaultSlide(type: SlideType): Slide {
         id: makeId('slide'),
         type: 'summary',
         title: 'ملخص أعمال القسم',
-        subtitle: 'أبرز الفعاليات والواجبات المنجزة لهذا اليوم',
+        subtitle: '',
         items: [
-          { id: makeId('item'), text: 'تشغيل منظومة الري والسقي في شارع الشركات' },
-          { id: makeId('item'), text: 'أعمال التشجير وزراعة الشتلات الموسمية في الساحات' },
-          { id: makeId('item'), text: 'تنظيف وإدامة الجزرات الوسطية والمسطحات الخضراء' },
-          { id: makeId('item'), text: 'تقليم الأشجار وإزالة الأغصان اليابسة على الشوارع الرئيسية' },
-          { id: makeId('item'), text: 'فحص وصيانة شبكات الري بالتنقيط والرشاشات' },
-          { id: makeId('item'), text: 'متابعة فرق العمل الميدانية في القواطع السكنية' },
+          { id: makeId('item'), text: '' },
+          { id: makeId('item'), text: '' },
+          { id: makeId('item'), text: '' },
         ],
         numberStyle: 'western',
-        highlights: [
-          {
-            id: makeId('hl'),
-            label: 'النباتات الموسمية المزروعة لهذا اليوم',
-            value: '2400',
-            unit: 'شتلة',
-            color: 'emerald',
-            icon: 'flower',
-          },
-          {
-            id: makeId('hl'),
-            label: 'النباتات الدائمية المزروعة لهذا اليوم',
-            value: '450',
-            unit: 'شتلة',
-            color: 'sky',
-            icon: 'trees',
-          },
-        ],
+        highlights: [],
         backgroundId: 'baghdad-love-plaza',
         overlayOpacity: 0.34,
       };
@@ -367,13 +318,13 @@ export function createDefaultSlide(type: SlideType): Slide {
       return {
         id: makeId('slide'),
         type: 'photos',
-        title: 'صور الأعمال الميدانية',
-        location: 'شارع الشركات — قاطع الرصافة',
-        dateTag: `${today.dateShort}/${today.year}`,
+        title: '',
+        location: '',
+        dateTag: '',
         images: [],
         layoutMode: 'auto',
         imageFit: 'cover',
-        footerNote: 'يتم ترتيب الصور تلقائياً بشكل متناسق حسب حجم كل صورة (طولية أو مربعة أو عريضة).',
+        footerNote: '',
         backgroundId: 'grad-sky-breeze',
         overlayOpacity: 0,
       };
@@ -381,11 +332,11 @@ export function createDefaultSlide(type: SlideType): Slide {
       return {
         id: makeId('slide'),
         type: 'before-after',
-        title: 'مقارنة الموقع قبل وبعد الإنجاز',
-        location: 'الساحة الرئيسية — ضمن حدود البلدية',
-        beforeLabel: 'قبل العمل',
-        afterLabel: 'بعد الإنجاز',
-        note: 'تم إنجاز أعمال التأهيل والزراعة وإعادة إظهار الموقع بالمظهر اللائق.',
+        title: '',
+        location: '',
+        beforeLabel: 'قبل',
+        afterLabel: 'بعد',
+        note: '',
         backgroundId: 'baghdad-park-garden',
         overlayOpacity: 0.36,
       };
@@ -393,44 +344,26 @@ export function createDefaultSlide(type: SlideType): Slide {
       return {
         id: makeId('slide'),
         type: 'stats',
-        title: 'مؤشرات الإنجاز اليومي',
-        subtitle: 'ملخص الأرقام والكميات المنفذة خلال الدوام',
+        title: '',
+        subtitle: '',
         cards: [
           {
             id: makeId('st'),
-            label: 'شتلات موسمية مزروعة',
-            value: '2,400',
-            unit: 'شتلة',
-            note: 'موزعة على الساحات والجزرات',
-            icon: 'flower',
-            color: 'emerald',
-          },
-          {
-            id: makeId('st'),
-            label: 'نباتات دائمية وأشجار',
-            value: '450',
-            unit: 'نبتة',
-            note: 'أصناف مقاومة للحرارة',
-            icon: 'trees',
+            label: '',
+            value: '',
+            unit: '',
+            note: '',
+            icon: 'check-circle',
             color: 'sky',
           },
           {
             id: makeId('st'),
-            label: 'المواقع المخدومة',
-            value: '12',
-            unit: 'موقعاً',
-            note: 'شوارع رئيسية وحدائق',
-            icon: 'map-pin',
-            color: 'blue',
-          },
-          {
-            id: makeId('st'),
-            label: 'الفرق الميدانية المشاركة',
-            value: '6',
-            unit: 'فرق',
-            note: 'كادر فني وحرفي متكامل',
-            icon: 'users',
-            color: 'cyan',
+            label: '',
+            value: '',
+            unit: '',
+            note: '',
+            icon: 'sparkles',
+            color: 'emerald',
           },
         ],
         backgroundId: 'grad-crystal-blue',
@@ -440,16 +373,14 @@ export function createDefaultSlide(type: SlideType): Slide {
       return {
         id: makeId('slide'),
         type: 'table',
-        title: 'تفاصيل المواقع والأعمال المنفذة',
-        subtitle: 'جدول توزيع الفرق والمواقع ليوم التقرير',
-        headers: ['الموقع / الشارع', 'نوع العمل', 'الكمية / العدد', 'الحالة'],
+        title: '',
+        subtitle: '',
+        headers: ['الموقع', 'العمل', 'العدد'],
         rows: [
-          ['شارع الشركات', 'تشغيل منظومة الري والسقي', '1 منظومة', 'منجز'],
-          ['ساحة الخلاني', 'زراعة شتلات موسمية', '850 شتلة', 'منجز'],
-          ['الجزرة الوسطية — فلسطين', 'تقليم وتنظيف المسطحات', '3 فرق', 'قيد المتابعة'],
-          ['متنزه الزوراء / المحيط', 'صيانة شبكات التنقيط', '120 متر', 'منجز'],
+          ['', '', ''],
+          ['', '', ''],
         ],
-        footerNote: 'جميع الأعمال موثقة ومصادق عليها من قبل مسؤولي الشعب الميدانية.',
+        footerNote: '',
         backgroundId: 'grad-sky-breeze',
         overlayOpacity: 0,
       };
@@ -457,86 +388,25 @@ export function createDefaultSlide(type: SlideType): Slide {
       return {
         id: makeId('slide'),
         type: 'notes',
-        title: 'شكراً لجهودكم المبذولة',
-        badge: 'خاتمة التقرير',
-        body: 'نثمن عالياً جهود كوادرنا الميدانية والفنية في خدمة العاصمة بغداد وإظهارها بأبهى صورة.',
-        bullets: [
-          'الاستمرار بمتابعة منظومات الري خلال أوقات الصباح والمساء',
-          'إكمال زراعة الوجبة القادمة من الشتلات الموسمية غداً',
-          'رفع أي معوقات فنية أو احتياجات للآليات بشكل فوري',
-        ],
-        variant: 'closing',
-        closingSignature: 'أمانة بغداد — بلدية مركز الرصافة — القسم الزراعي',
+        title: '',
+        badge: '',
+        body: '',
+        bullets: [''],
+        variant: 'notes',
+        closingSignature: '',
         backgroundId: 'baghdad-shaheed',
         overlayOpacity: 0.34,
       };
   }
 }
 
-export function createTemplateReport(
-  templateKey: 'daily-agri' | 'quick-field' | 'weekly-full' | 'blank'
-): ReportDocument {
+export function createInitialReport(): ReportDocument {
   const today = getTodayArabicDate();
-
-  if (templateKey === 'quick-field') {
-    const cover = createDefaultSlide('cover');
-    if (cover.type === 'cover') cover.reportTitle = 'التقرير الميداني';
-    const ba = createDefaultSlide('before-after');
-    const p1 = createDefaultSlide('photos');
-    if (p1.type === 'photos') p1.title = 'توثيق الأعمال — المجموعة الأولى';
-    const p2 = createDefaultSlide('photos');
-    if (p2.type === 'photos') p2.title = 'توثيق الأعمال — المجموعة الثانية';
-    const closing = createDefaultSlide('notes');
-    return {
-      id: makeId('report'),
-      name: `تقرير ميداني ${today.dateShort}-${today.year}`,
-      themeId: 'tigris-teal',
-      slides: [cover, ba, p1, p2, closing],
-      updatedAt: new Date().toISOString(),
-    };
-  }
-
-  if (templateKey === 'weekly-full') {
-    const cover = createDefaultSlide('cover');
-    if (cover.type === 'cover') cover.reportTitle = 'التقرير الأسبوعي';
-    return {
-      id: makeId('report'),
-      name: `التقرير الأسبوعي الشامل ${today.dateShort}-${today.year}`,
-      themeId: 'royal-blue',
-      slides: [
-        cover,
-        createDefaultSlide('summary'),
-        createDefaultSlide('stats'),
-        createDefaultSlide('table'),
-        createDefaultSlide('photos'),
-        createDefaultSlide('notes'),
-      ],
-      updatedAt: new Date().toISOString(),
-    };
-  }
-
-  if (templateKey === 'blank') {
-    return {
-      id: makeId('report'),
-      name: `تقرير جديد ${today.dateShort}-${today.year}`,
-      themeId: 'baghdad-sky',
-      slides: [createDefaultSlide('cover')],
-      updatedAt: new Date().toISOString(),
-    };
-  }
-
-  // Default: Daily Agricultural Report (modernized version of user's reference slides)
   return {
     id: makeId('report'),
-    name: `التقرير اليومي - ${today.dayName} ${today.dateShort}-${today.year}`,
+    name: `التقرير اليومي ${today.dateShort}-${today.year}`,
     themeId: 'baghdad-sky',
-    slides: [
-      createDefaultSlide('cover'),
-      createDefaultSlide('summary'),
-      createDefaultSlide('photos'),
-      createDefaultSlide('stats'),
-      createDefaultSlide('notes'),
-    ],
+    slides: [createDefaultSlide('cover'), createDefaultSlide('summary')],
     updatedAt: new Date().toISOString(),
   };
 }

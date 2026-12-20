@@ -5,87 +5,111 @@ import { renderStatIcon } from './SlideIcons';
 interface SummarySlideProps {
   slide: SummarySlideData;
   theme: ThemeConfig;
+  isExport?: boolean;
 }
 
-export function SummarySlide({ slide, theme }: SummarySlideProps) {
-  const items = slide.items;
+export function SummarySlide({
+  slide,
+  theme,
+  isExport = false,
+}: SummarySlideProps) {
+  const items = isExport
+    ? slide.items.filter((it) => it.text.trim().length > 0)
+    : slide.items;
   const twoCols = items.length >= 7;
   const compact = items.length >= 11;
-  const highlights = slide.highlights.slice(0, 4);
+  const highlights = (
+    isExport
+      ? slide.highlights.filter(
+          (hl) => hl.label.trim().length > 0 || hl.value.trim().length > 0
+        )
+      : slide.highlights
+  ).slice(0, 4);
 
   const formatNum = (idx: number) =>
     slide.numberStyle === 'arabic' ? toArabicDigits(idx + 1) : String(idx + 1);
 
   return (
     <div className="w-full h-full flex flex-col px-10 pt-[70px] pb-[48px]">
-      {/* Elevated frosted card holding the whole modern summary */}
       <div className="flex-1 flex flex-col bg-white/92 backdrop-blur-md rounded-[30px] border-2 border-white shadow-[0_20px_54px_rgba(3,105,161,0.18)] overflow-hidden">
         {/* Vibrant Blue Header Ribbon */}
-        <div
-          className="px-8 py-4 flex items-center justify-between text-white shrink-0"
-          style={{ background: theme.headerGradient }}
-        >
-          <div>
-            <h2 className="text-[31px] font-black leading-tight">
-              {slide.title || 'ملخص أعمال القسم'}
-            </h2>
-            {slide.subtitle && (
-              <p className="text-[14px] font-medium text-sky-50/95 mt-0.5">
-                {slide.subtitle}
-              </p>
-            )}
+        {(slide.title.trim() || !isExport) && (
+          <div
+            className="px-8 py-4 flex items-center justify-between text-white shrink-0"
+            style={{ background: theme.headerGradient }}
+          >
+            <div>
+              <h2 className="text-[31px] font-black leading-tight">
+                {slide.title.trim() || 'ملخص الأعمال'}
+              </h2>
+              {slide.subtitle.trim() && (
+                <p className="text-[14px] font-medium text-sky-50/95 mt-0.5">
+                  {slide.subtitle}
+                </p>
+              )}
+            </div>
           </div>
-          <div className="bg-white/20 border border-white/35 backdrop-blur-sm rounded-2xl px-4 py-1.5 text-[14px] font-bold">
-            عدد الفقرات: {toArabicDigits(items.length)}
-          </div>
-        </div>
+        )}
 
         {/* Numbered Items Area */}
         <div className="flex-1 px-7 py-5 overflow-hidden flex flex-col justify-center">
           {items.length === 0 ? (
-            <div className="text-center text-slate-400 font-bold text-xl py-10">
-              أضف فقرات ملخص الأعمال من لوحة التعديل على اليسار
-            </div>
+            !isExport && (
+              <div className="text-center text-slate-300 font-bold text-xl py-10">
+                أضف فقرات من القائمة الجانبية
+              </div>
+            )
           ) : (
             <div
-              className={`grid gap-x-5 ${compact ? 'gap-y-2' : 'gap-y-2.5'} ${
+              className={`grid gap-x-5 ${compact ? 'gap-y-2' : 'gap-y-3'} ${
                 twoCols ? 'grid-cols-2' : 'grid-cols-1'
               }`}
             >
-              {items.map((item, idx) => (
-                <div
-                  key={item.id}
-                  className={`flex items-center gap-3.5 rounded-2xl border transition-colors ${
-                    idx % 2 === 0
-                      ? 'bg-sky-50/85 border-sky-200/75'
-                      : 'bg-white border-slate-200/80'
-                  } ${compact ? 'px-3.5 py-2' : 'px-4 py-2.5'} shadow-[0_2px_8px_rgba(2,132,199,0.05)]`}
-                >
+              {items.map((item, idx) => {
+                const isEmpty = !item.text.trim();
+                return (
                   <div
-                    className={`${
-                      compact ? 'w-8 h-8 text-[15px]' : 'w-9 h-9 text-[17px]'
-                    } rounded-xl text-white font-black flex items-center justify-center shrink-0 shadow-sm`}
-                    style={{
-                      background:
-                        idx % 2 === 0 ? theme.primary : theme.accent,
-                    }}
+                    key={item.id}
+                    className={`flex items-center gap-3.5 rounded-2xl border ${
+                      isEmpty
+                        ? 'bg-sky-50/45 border-dashed border-sky-200'
+                        : idx % 2 === 0
+                          ? 'bg-sky-50/85 border-sky-200/75'
+                          : 'bg-white border-slate-200/80'
+                    } ${compact ? 'px-3.5 py-2' : 'px-4 py-3'} shadow-[0_2px_8px_rgba(2,132,199,0.05)]`}
                   >
-                    {formatNum(idx)}
+                    <div
+                      className={`${
+                        compact ? 'w-8 h-8 text-[15px]' : 'w-9 h-9 text-[17px]'
+                      } rounded-xl text-white font-black flex items-center justify-center shrink-0 shadow-sm`}
+                      style={{
+                        background:
+                          idx % 2 === 0 ? theme.primary : theme.accent,
+                      }}
+                    >
+                      {formatNum(idx)}
+                    </div>
+                    <div
+                      className={`${
+                        compact
+                          ? 'text-[16px]'
+                          : twoCols
+                            ? 'text-[18px]'
+                            : 'text-[21px]'
+                      } font-bold leading-snug ${
+                        isEmpty ? 'text-slate-300' : 'text-slate-800'
+                      }`}
+                    >
+                      {item.text.trim() || 'اكتب هنا...'}
+                    </div>
                   </div>
-                  <div
-                    className={`${
-                      compact ? 'text-[16px]' : twoCols ? 'text-[18px]' : 'text-[21px]'
-                    } font-bold text-slate-800 leading-snug`}
-                  >
-                    {item.text}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
 
-        {/* Bottom Highlights / KPI Strip (modernized version of the seasonal & permanent plant bars in Image 2!) */}
+        {/* Bottom Highlights Strip — only rendered when user adds counters */}
         {highlights.length > 0 && (
           <div
             className="px-7 pb-5 pt-2 shrink-0 grid gap-3.5"
@@ -114,23 +138,30 @@ export function SummarySlide({ slide, theme }: SummarySlideProps) {
                       } font-extrabold leading-tight truncate`}
                       style={{ color: st.text }}
                     >
-                      {hl.label}
+                      {hl.label.trim() || (!isExport ? 'العنوان' : '')}
                     </span>
                   </div>
 
-                  <div className="flex items-baseline gap-1.5 shrink-0 bg-white rounded-xl px-4 py-1.5 border shadow-xs" style={{ borderColor: st.border }}>
-                    <span
-                      className="text-[24px] font-black leading-none"
-                      style={{ color: st.text }}
+                  {(hl.value.trim() || !isExport) && (
+                    <div
+                      className="flex items-baseline gap-1.5 shrink-0 bg-white rounded-xl px-4 py-1.5 border shadow-xs"
+                      style={{ borderColor: st.border }}
                     >
-                      {hl.value}
-                    </span>
-                    {hl.unit && (
-                      <span className="text-[13px] font-bold text-slate-500">
-                        {hl.unit}
+                      <span
+                        className={`text-[24px] font-black leading-none ${
+                          hl.value.trim() ? '' : 'opacity-30'
+                        }`}
+                        style={{ color: st.text }}
+                      >
+                        {hl.value.trim() || '0'}
                       </span>
-                    )}
-                  </div>
+                      {hl.unit.trim() && (
+                        <span className="text-[13px] font-bold text-slate-500">
+                          {hl.unit}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}

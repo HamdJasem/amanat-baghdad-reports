@@ -12,22 +12,22 @@ import { processSimpleDataUrl } from '../../utils/imageProcessor';
 
 interface CanvasToolbarProps {
   slide: Slide;
-  slideIndex: number;
-  totalSlides: number;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
   onUpdateSlide: (patch: Partial<Slide>) => void;
-  onApplyBackgroundToAll: (backgroundId: string, customBackground?: string, overlayOpacity?: number) => void;
+  onApplyBackgroundToAll: (
+    backgroundId: string,
+    customBackground?: string,
+    overlayOpacity?: number
+  ) => void;
   onDownloadCurrentPng: () => void;
   downloadingPng: boolean;
 }
 
 export function CanvasToolbar({
   slide,
-  slideIndex,
-  totalSlides,
   canUndo,
   canRedo,
   onUndo,
@@ -50,8 +50,7 @@ export function CanvasToolbar({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-white/85 backdrop-blur-md border-b border-sky-200/70 shrink-0">
-      {/* Right: Undo/Redo + slide position */}
+    <div className="flex items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-white/85 backdrop-blur-md border-b border-sky-200/70 shrink-0">
       <div className="flex items-center gap-1.5">
         <button
           type="button"
@@ -71,12 +70,8 @@ export function CanvasToolbar({
         >
           <Redo2 className="w-4 h-4" />
         </button>
-        <span className="text-[12px] font-bold text-slate-500 mr-1.5">
-          شريحة {slideIndex + 1} من {totalSlides}
-        </span>
       </div>
 
-      {/* Left: Background picker + quick WhatsApp PNG */}
       <div className="flex items-center gap-2">
         <div className="relative">
           <button
@@ -85,16 +80,16 @@ export function CanvasToolbar({
             className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-extrabold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition-colors"
           >
             <Image className="w-4 h-4 text-sky-600" />
-            <span>خلفية الشريحة</span>
+            <span>الخلفية</span>
           </button>
 
           {bgOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setBgOpen(false)} />
-              <div className="absolute left-0 mt-2 w-[320px] sm:w-[360px] bg-white rounded-2xl border border-sky-200 shadow-2xl p-3.5 z-50 space-y-3">
+              <div className="absolute left-0 mt-2 w-[310px] sm:w-[340px] bg-white rounded-2xl border border-sky-200 shadow-2xl p-3 z-50 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-black text-sky-900">
-                    خلفيات بغداد والتدرجات الزرقاء
+                  <span className="text-[12px] font-black text-sky-900">
+                    اختر الخلفية
                   </span>
                   <button
                     type="button"
@@ -106,9 +101,9 @@ export function CanvasToolbar({
                       );
                       setBgOpen(false);
                     }}
-                    className="cursor-pointer text-[11px] font-extrabold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg border border-sky-200"
+                    className="cursor-pointer text-[11px] font-extrabold text-sky-700 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg border border-sky-200"
                   >
-                    تطبيق على الكل
+                    للجميع
                   </button>
                 </div>
 
@@ -133,7 +128,7 @@ export function CanvasToolbar({
                         }`}
                       >
                         <div
-                          className="h-14 w-full bg-cover bg-center"
+                          className="h-12 w-full bg-cover bg-center"
                           style={
                             bg.kind === 'image'
                               ? { backgroundImage: `url(${bg.src})` }
@@ -148,10 +143,9 @@ export function CanvasToolbar({
                   })}
                 </div>
 
-                {/* Overlay softness slider */}
                 <div className="pt-1 border-t border-sky-100">
                   <label className="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1">
-                    <span>درجة تفتيح الخلفية لوضوح النص</span>
+                    <span>التفتيح</span>
                     <span>{Math.round((slide.overlayOpacity ?? 0.2) * 100)}%</span>
                   </label>
                   <input
@@ -170,10 +164,10 @@ export function CanvasToolbar({
                 <button
                   type="button"
                   onClick={() => bgFileRef.current?.click()}
-                  className="cursor-pointer w-full flex items-center justify-center gap-2 py-2 rounded-xl text-[12px] font-bold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-dashed border-sky-300"
+                  className="cursor-pointer w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[12px] font-bold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-dashed border-sky-300"
                 >
                   <Upload className="w-4 h-4" />
-                  <span>رفع صورة خلفية من جهازك</span>
+                  <span>رفع خلفية</span>
                 </button>
                 <input
                   ref={bgFileRef}
@@ -196,11 +190,10 @@ export function CanvasToolbar({
           disabled={downloadingPng}
           onClick={onDownloadCurrentPng}
           className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors disabled:opacity-60"
-          title="تحميل هذه الشريحة كصورة عالية الدقة لإرسالها عبر واتساب"
         >
           <ImageDown className="w-4 h-4 text-emerald-600" />
           <span className="hidden sm:inline">
-            {downloadingPng ? 'جارٍ التجهيز...' : 'تحميل كصورة'}
+            {downloadingPng ? 'جارٍ...' : 'حفظ صورة'}
           </span>
         </button>
       </div>

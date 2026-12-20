@@ -3,7 +3,7 @@ import type { ReportDocument } from '../types/report';
 const DB_NAME = 'amanat-baghdad-reports-db';
 const DB_VERSION = 1;
 const STORE_NAME = 'reports';
-const ACTIVE_KEY = 'active-report';
+const ACTIVE_KEY = 'active-report-v2';
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {

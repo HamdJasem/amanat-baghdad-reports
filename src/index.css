@@ -1,0 +1,107 @@
+@import "@fontsource/cairo/400.css";
+@import "@fontsource/cairo/600.css";
+@import "@fontsource/cairo/700.css";
+@import "@fontsource/cairo/800.css";
+@import "@fontsource/cairo/900.css";
+@import "@fontsource/tajawal/400.css";
+@import "@fontsource/tajawal/500.css";
+@import "@fontsource/tajawal/700.css";
+@import "tailwindcss";
+
+:root {
+  --font-arabic: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+  --app-bg: #eef7ff;
+  --app-primary: #0284c7;
+  --app-primary-dark: #0369a1;
+  --app-border: #bae6fd;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  font-family: var(--font-arabic);
+  background-color: var(--app-bg);
+  color: #0f172a;
+}
+
+/* Custom bright-blue scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e0f2fe;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #7dd3fc;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #38bdf8;
+}
+
+/* Slide canvas font guarantee */
+.slide-root {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  text-align: right;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Screen-only vs Print-only */
+.print-stage {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 1280px 720px landscape;
+    margin: 0;
+  }
+
+  html,
+  body,
+  #root {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .app-shell,
+  .export-offscreen,
+  .modal-overlay {
+    display: none !important;
+  }
+
+  .print-stage {
+    display: block !important;
+  }
+
+  .print-slide-page {
+    width: 1280px !important;
+    height: 720px !important;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-slide-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
